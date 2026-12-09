@@ -8,4 +8,5 @@ if not exist "%~dp0dist\bin\win64\love.exe" (
   exit /b 1
 )
 cd /d "%~dp0dist"
+set SDL_IME_SHOW_UI=1
 start "" /high "bin\win64\love.exe" .

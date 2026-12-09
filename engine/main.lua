@@ -87,6 +87,15 @@ if jit.os == "Windows" then
 	winapi.putenv("PATH", ("%s;%s"):format(winapi.getenv("PATH"), root .. "/bin/win64"))
 	winapi.chdir(root)
 	pkg.addc("bin/win64")
+
+	-- SDL 2.0.18+ hides the native IME candidate window by default
+	-- (SDL_IME_SHOW_UI=0), which makes CJK input blind. Enable it before
+	-- any window is created.
+	local ok, sdl = pcall(ffi.load, root .. "/bin/win64/SDL2.dll")
+	if ok then
+		pcall(ffi.cdef, "int SDL_SetHint(const char *name, const char *value);")
+		sdl.SDL_SetHint("SDL_IME_SHOW_UI", "1")
+	end
 elseif jit.os == "Linux" then
 	local ldlp = os.getenv("LD_LIBRARY_PATH")
 	if not ldlp or not ldlp:find("bin/linux64") then
