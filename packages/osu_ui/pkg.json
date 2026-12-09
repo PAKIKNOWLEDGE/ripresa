@@ -1,0 +1,8 @@
+{
+    "name": "osu_ui",
+    "display_name": "osu!",
+    "desc": "A complete recreation of osu! UI",
+    "creator": "Thetan",
+    "version": 3,
+    "types": {
+        "ui": "osu_init"}}

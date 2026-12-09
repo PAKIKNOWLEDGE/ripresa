@@ -1,66 +1,71 @@
-![gucci!welcome](assets/gucci-welcome@2x.png)
-# gucci!mania
-gucci!mania is a vertical scroll rhythm game with a lot of new features to make people from other rhythm games feel comfortable without having to transition or get used to the new things.  
+# gucci!mania — maintained fork
 
-The game does not focus on one individual key mode, instead, it has a lot of unique and useful features for every key mode. 
+Unofficial continuation of [`Nimue-lua/gucci-mania`](https://github.com/Nimue-lua/gucci-mania).
+Upstream is unmaintained. This repository vendors the exact source of the last
+release (`0.3-alpha3`) so it can be built and modified again.
 
-# Download
-You can get the latest release on [this page](https://github.com/Thetan-ILW/gucci-mania/releases)  
-There's no need to install the game, it's portable and the archive includes executables for Windows and Linux.
+- **Not affiliated with osu! / ppy Pty Ltd.** "osu!" is their trademark; nothing
+  here is official or endorsed.
+- **No Un4seen affiliation.** BASS / BASS_FX are proprietary (see `THIRD_PARTY.md`).
+- The project is GPL-3.0 (`LICENSE`). Shipping a modified build requires shipping
+  the corresponding source.
 
-# Join our discord server!
-![Discord Banner 1](https://discord.com/api/guilds/1292943911253442633/widget.png?style=banner1)
+## Layout
 
-You can get help there, and there are channels for reporting bugs and suggesting new features.  
+| Path | Contents |
+|---|---|
+| `engine/` | Exact release `game.love` source. **The only build source.** |
+| `packages/osu_ui/` | osu!-style UI package (MIT, © Thetan) |
+| `packages/optional/` | Optional plugins: MinaCalc, PlayerProfile, ManipFactor |
+| `tools/` | `repack-game.bat`, `repack-osu-ui.bat` |
+| `docs/` | `UPSTREAM.md` (provenance, hashes), `THIRD_PARTY.md` (licensing) |
+| `legacy/` | Frozen upstream launcher / build toolchain. Not used by the build. |
+| `dist/` | Runtime directory (gitignored, assembled from the release build) |
+| `assets/`, `userdata/` | Launcher assets and default user data |
 
-# Features
-This game has a lot of features, I think we have all the features from **osu!** and **Etterna**, I mean, EVERY FEATURE. 
+## Build & run
 
-:mag_right:  Most important features from osu!:
-1. You can use the **osu! user interface**. No need to get used to an unfamiliar UI. Use what you're already comfortable with.
-2. gucci!mania **supports osu! beatmaps**, and it's easy to add them - you don't even need to copy files.
-3. gucci!mania **supports osu! skins**.
-4. This game uses the scoring system from osu!. It means **you can use the osu! accuracy system**: osu!mania V1 and osu!mania V2, with OD 0-10.
-5. You can use the **exact same scroll speed** as in osu!. It's a 1:1 match.
-6. gucci!mania includes **osu! star ratings**.
+`dist/` is the runtime directory. It is not committed. Recreate it from the
+release archive (see `docs/UPSTREAM.md`) so `bin/`, `conf.lua`,
+`gucci!mania.exe`, `game-win64.bat` and `userdata/` exist, then:
 
-:hamburger:   The Most important features from Etterna:
-1. You can play songs from Etterna.
-2. gucci!mania has **MSD calculator.** It's the difficulty calculator that Etterna uses, which also shows the patterns of the chart.
-3. You can **farm PP, MSD** and track a lot of statistics offline.
-4. You can use Wife3 accuracy system, from **Judge 4** to Judge Justice. That means you can have CB rushes :stuck_out_tongue_winking_eye: 
-5. Constant scroll speed and the ability to change music speed (**rates**)
+```bat
+tools\repack-game.bat
+tools\repack-osu-ui.bat
+run.bat
+```
 
-:trophy:  Here is the list of the most interesting features:
-1. The ability to change music speed (**rates**).
-2. Support for Stepmania/Etterna songs, Quaver, beatmania/LR2 songs, o2jam, KSH, and MIDI songs.
-3. Instant beatmap preview. (NOT IN 0.2alpha-3, remind me to update the readme.md when I return it)
-4. **Constant** scroll speed option.
-5. Many new mods, such as Full Long Note, No Long Note, converting songs from one key mode to another, and three types of mirror mod.
-6. Threaded input.
-7. Negative SV.
+`repack-game.bat` zips `engine/` into `dist\game.love`; it deletes the previous
+archive first so stale entries cannot survive. `run.bat` calls
+`dist\game-win64.bat`, which launches `bin\win64\lovec.exe` in `dist\`;
+`dist\conf.lua` mounts `game.love` at the virtual root.
 
-# Development
-This game is built on top of [soundsphere](https://github.com/semyon422/soundsphere). gucci!mania does not modify any files except the `main.lua`, and replaces soundsphere's auto updater with our own.  
-We use a lot of plugins to extend the capabilities of soundsphere. You can count gucci!mania as a soundsphere distribution.  
+Do **not** copy `legacy/love/` over `engine/`: that overlay produces the
+upstream release layout, not the vendored source tree.
 
-Consider contributing to soundsphere development if you want your changes to help both games.  
+## Provenance (short)
 
-This repository contains the auto updater for gucci!mania and all the scripts to build this game.
+- Baseline: release `0.3-alpha3`, `game.love` contents → `engine/`.
+- Engine commit: `4f5d3e92228fc14b8206921178e84607de2c0011` (declared in
+  `engine/version.lua`, present in `Nimue-lua/soundsphere`; that repo is a fork
+  of `semyon422/rizu`).
+- Product repo tag `0.3-alpha3` → `d8b4473de974049fb59124df0756352c8ef1d729`.
+- The public tag cannot rebuild the release: release `main.lua` is 4888 bytes,
+  the tag's `love/main.lua` is 2090 bytes. Hence the vendored release source.
 
-## List of used plugins:
-### [osu! UI](https://github.com/Thetan-ILW/osu_ui) - the main UI
-### [MinaCalc](https://github.com/Thetan-ILW/MinaCalc-soundsphere) - FFI bindings to MinaCalc, difficulty calculator from [Etterna](https://github.com/etternagame/etterna)
-### [LocalPlayerProfile](https://github.com/Thetan-ILW/PlayerProfile-soundsphere) - osu! PP, MSD and Dans statisics.
-### [ManipFactor](https://github.com/Thetan-ILW/ManipFactorEtterna-soundsphere) - Estimates the amount of manip
+Full hashes and the reproduction gap: `docs/UPSTREAM.md`.
 
-# Showcase
-![Main menu](https://raw.githubusercontent.com/Thetan-ILW/screenshots/refs/heads/main/gucci/1.webp)
+## License summary
 
-![Song select](https://raw.githubusercontent.com/Thetan-ILW/screenshots/refs/heads/main/gucci/2.webp)
+| Component | License |
+|---|---|
+| `engine/` (soundsphere, gucci, aqua, ncdk, chartbase, libchart, resources, skins) | GPL-3.0 |
+| `packages/osu_ui/` | MIT |
+| `packages/optional/MinaCalc`, `PlayerProfile` | MIT |
+| `packages/optional/ManipFactor` | no license file; treat as GPL-3.0-compatible only if upstream permits |
+| Fonts | OFL |
+| `osu_ui` audio | CC BY 4.0 / CC0 / **CC BY-NC 4.0** |
+| BASS, BASS_FX, BASS Opus | proprietary (Un4seen) |
 
-![Result](https://raw.githubusercontent.com/Thetan-ILW/screenshots/refs/heads/main/gucci/3.webp)
-
-![Options](https://raw.githubusercontent.com/Thetan-ILW/screenshots/refs/heads/main/gucci/4.webp)
-
-[![YouTube](http://i.ytimg.com/vi/o8kfq8uXI9k/hqdefault.jpg)](https://www.youtube.com/watch?v=o8kfq8uXI9k)
+Non-commercial redistribution is what upstream shipped. Commercial distribution
+requires replacing BASS and the CC BY-NC audio — see `THIRD_PARTY.md`.
