@@ -155,6 +155,7 @@ function View:transitToGameplay()
 		return
 	end
 
+	love.keyboard.setTextInput(false)
 	self.playSound(self.gameplaySound)
 
 	local showcase = self.scene:getChild("chartShowcase")
@@ -187,6 +188,7 @@ function View:transitToGameplay()
 end
 
 function View:transitToResult()
+	love.keyboard.setTextInput(false)
 	self.scene:hideOverlay(0.5, 1 - (1 * self:getBackgroundBrightness()) * 0.5)
 	self:transitOut({
 		time = 0.5,
@@ -198,6 +200,7 @@ function View:transitToResult()
 end
 
 function View:transitToMainMenu()
+	love.keyboard.setTextInput(false)
 	self:transitOut({
 		time = 0.4,
 		ease = "quadin"
@@ -803,6 +806,22 @@ function View:load()
 	})) ---@cast search_label ui.Label
 	self.searchLabel = search_label
 	self:searchUpdated()
+
+	local t = love.math.newTransform()
+	local chain = {}
+	local c = search_label
+	while c and c ~= viewport do
+		c:updateTransform()
+		table.insert(chain, c)
+		c = c.parent
+	end
+	for i = #chain, 1, -1 do
+		t:apply(chain[i].transform)
+	end
+	t:apply(viewport.innerTransform)
+	local sx, sy = t:transformPoint(width - 349, 82)
+	local sw, sh = t:transformPoint(width, 117)
+	love.keyboard.setTextInput(true, sx, sy, sw - sx, sh - sy)
 
 	local chart_tree = center:addChild("tree", ChartTree({
 		startChart = function()
