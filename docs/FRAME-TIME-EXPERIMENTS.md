@@ -32,7 +32,7 @@ activity is a contributing cause. No 1-second timer exists in the codebase;
 prime suspect is the LuaJIT GC (probe did not record GC data). Next probe
 adds gc_kbytes + gc_step_ms columns.
 
-Target redefined by owner: not "osu!stable" (called 屎山) — **match osu!lazer
+Target redefined by owner: **match osu!lazer
 smoothness**. That means spike rate well below 0.3%, ideally zero perceptible
 hitches: the lazer reference is ~5-15ms audio latency with no visible frame
 time outliers.
