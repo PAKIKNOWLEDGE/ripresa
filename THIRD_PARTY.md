@@ -85,7 +85,7 @@ notices must be included in the artifact you distribute.
 ## Trademarks
 
 "osu!" and the osu! logo are trademarks of ppy Pty Ltd. This project is an
-unofficial continuation of gucci!mania and mimics osu! UI conventions; do not
+unofficial continuation of gucci!mania, renamed to Ripresa, and mimics osu! UI conventions; do not
 claim affiliation, endorsement, or official status.
 
 ## Distribution obligations

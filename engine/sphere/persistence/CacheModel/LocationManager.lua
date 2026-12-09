@@ -106,7 +106,7 @@ end
 function LocationManager:createDefaultLocation()
 	local loc = {
 		path = "userdata/charts",
-		name = "gucci!mania",
+		name = "Ripresa",
 		is_relative = true,
 		is_internal = true,
 	}

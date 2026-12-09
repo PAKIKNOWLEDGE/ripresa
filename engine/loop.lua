@@ -116,7 +116,8 @@ function Loop:run()
 
 		love.event.pump()
 
-		local asynckeyWorking = Loop.asynckey and asynckey.events
+		local textInputActive = love.keyboard and love.keyboard.hasTextInput and love.keyboard.hasTextInput()
+		local asynckeyWorking = Loop.asynckey and asynckey.events and not textInputActive
 		if asynckeyWorking then
 			if love.window.hasFocus() then
 				for event in asynckey.events do

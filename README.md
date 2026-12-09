@@ -1,6 +1,7 @@
-# gucci!mania — maintained fork
+# Ripresa
 
-Unofficial continuation of [`Nimue-lua/gucci-mania`](https://github.com/Nimue-lua/gucci-mania).
+Yet another VSRG Client. Unofficial continuation of
+[`Nimue-lua/gucci-mania`](https://github.com/Nimue-lua/gucci-mania), renamed to Ripresa.
 Upstream is unmaintained. This repository vendors the exact source of the last
 release (`0.3-alpha3`) so it can be built and modified again.
 

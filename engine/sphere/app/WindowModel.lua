@@ -37,7 +37,7 @@ function WindowModel:load(graphics)
 	end
 
 	self:setIcon()
-	love.window.setTitle("gucci!mania")
+	love.window.setTitle("Ripresa")
 
 	self.fullscreen = flags.fullscreen
 	self.fullscreentype = flags.fullscreentype
@@ -96,10 +96,13 @@ function WindowModel:setFullscreen(fullscreen, fullscreentype)
 	else
 		width, height = mode.window.width, mode.window.height
 	end
-	love.window.updateMode(width, height, {
-		fullscreen = fullscreen,
-		fullscreentype = fullscreentype
-	})
+	local flags = {}
+	for k, v in pairs(mode.flags) do
+		flags[k] = v
+	end
+	flags.fullscreen = fullscreen
+	flags.fullscreentype = fullscreentype
+	love.window.updateMode(width, height, flags)
 end
 
 local icon_path = "resources/icon.png"

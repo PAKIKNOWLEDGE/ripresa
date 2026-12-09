@@ -3,6 +3,8 @@
 Evidence for what this repository is built from. Hashes are SHA-256 of the
 release artifacts, not of the repacks produced by `tools/`.
 
+Brand: Ripresa — the GitHub repository was renamed from gucci-mania; baseline tag and commits are unchanged.
+
 ## Release artifacts (baseline)
 
 | Artifact | Size | SHA-256 |

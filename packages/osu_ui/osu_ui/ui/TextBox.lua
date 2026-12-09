@@ -18,6 +18,23 @@ local text_input = require("ui.text_input")
 ---@field font ui.Font?
 local TextBox = Component + {}
 
+local function absoluteTransform(component)
+	local t = love.math.newTransform()
+	local viewport = component:getViewport()
+	local chain = {}
+	local c = component
+	while c and c ~= viewport do
+		c:updateTransform()
+		table.insert(chain, c)
+		c = c.parent
+	end
+	for i = #chain, 1, -1 do
+		t:apply(chain[i].transform)
+	end
+	t:apply(viewport.innerTransform)
+	return t
+end
+
 function TextBox.censor(text)
 	return string.rep("*", text:len())
 end
@@ -50,15 +67,40 @@ end
 
 function TextBox:loseFocus()
 	self.focus = false
+	love.keyboard.setTextInput(false)
+end
+
+function TextBox:focusHint()
+	local t = absoluteTransform(self)
+	local x, y = t:transformPoint(0, 0)
+	local x2, y2 = t:transformPoint(self.width, self.height)
+	local w, h = x2 - x, y2 - y
+	local ww, wh = love.graphics.getDimensions()
+	x = math.max(0, math.min(x, ww))
+	y = math.max(0, math.min(y, wh))
+	return x, y, math.max(0, math.min(w, ww - x)), math.max(0, math.min(h, wh - y))
+end
+
+function TextBox:updateTextInput()
+	if not self.focus then
+		love.keyboard.setTextInput(false)
+		return
+	end
+	local x, y, w, h = self:focusHint()
+	love.keyboard.setTextInput(true, x, y, w, h)
 end
 
 function TextBox:mouseClick(event)
 	if event.key ~= 1 or not self.mouseOver then
-		self.focus = false
+		if self.focus then
+			self.focus = false
+			love.keyboard.setTextInput(false)
+		end
 		return false
 	end
 	self:getViewport():receive({ name = "loseFocus" })
 	self.focus = true
+	self:updateTextInput()
 	return true
 end
 
@@ -82,6 +124,7 @@ end
 function TextBox:keyPressed(event)
 	if event[2] == "escape" then
 		self.focus = false
+		love.keyboard.setTextInput(false)
 		return false
 	end
 	if not self.focus or event[2] ~= "backspace" then
