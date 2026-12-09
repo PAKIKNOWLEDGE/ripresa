@@ -44,13 +44,6 @@ end
 
 Loop.quitting = false
 
--- Align frame submission with the compositor: wait for the previous frame's
--- composition to complete before starting the next one. With desktop-fullscreen
--- windows the DWM throttles present() anyway (measured: frame time pinned to
--- the refresh period); submitting right after the composition step finishes
--- keeps present() off the queue, so no composition period is ever missed.
-Loop.compositorSync = false
-
 -- Frame-time profiler: enable by placing an empty "frametime" file in the
 -- write directory; each frame's schedule is appended to frametime.log
 -- (t = seconds since start, dt = last frame delta, sleep = limiter sleep).
@@ -190,12 +183,6 @@ function Loop:run()
 
 		local frameEndTime
 		if love.graphics and love.graphics.isActive() then
-			if dwmapi and Loop.compositorSync then
-				-- Start rendering right after the compositor consumed the
-				-- previous frame, so this frame's present lands early in the
-				-- next composition period instead of racing its deadline.
-				dwmapi.DwmFlush()
-			end
 			love.graphics.origin()
 			love.graphics.clear(love.graphics.getBackgroundColor())
 			love.draw()

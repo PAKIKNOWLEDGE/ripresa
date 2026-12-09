@@ -109,7 +109,6 @@ local settings = {
 			select = 0
 		},
 		dwmflush = false,
-		compositorSync = true,
 		fps = 240,
 		mode = {
 			flags = {
