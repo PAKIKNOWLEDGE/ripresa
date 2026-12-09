@@ -64,27 +64,31 @@ this can be resumed without rebuilding the environment.
 
 ## Build & run
 
-The repository is source only; the playable game is assembled into a separate
-directory:
+The repository is source only, and the runtime is not stored in it.
+`tools/runtime.json` pins every runtime file by size and sha256 and names the two
+public archives it comes from; `tools\build-play.bat` resolves that runtime,
+verifies every hash, and only then assembles the play directory.
 
 ```bat
 tools\build-play.bat
 ```
 
-Defaults (override with `RIPERSA_PLAY`, `RIPERSA_LOVE12`, `RIPERSA_RUNTIME`, or a
-positional argument):
+- play dir: `%RIPERSA_PLAY%` or `<repo>\..\ripresa-play`
+- runtime: `%RIPERSA_RUNTIME%` or the cache at
+  `%LOCALAPPDATA%\Ripresa\runtime\<manifest version>` (`%RIPERSA_CACHE%` moves it)
+- first use fetches and verifies it: `python tools\fetch-runtime.py`
+  (`--verify DIR`, `--import DIR`, `--offline`, `--print-dir`)
 
-- play dir: `<repo>\..\ripresa-play`
-- LÖVE 12 runtime: `<repo>\..\ripresa-runtime-love12` — a flat directory with
-  `love.exe`, `lovec.exe` and every DLL (LÖVE 12 plus the game's native libs)
-- fallback runtime: `<repo>\..\gucci-src\reference\0.3-alpha3\extracted\build`
-  (the upstream 11.5 release build; OpenGL path)
+The two pinned sources are the LÖVE 12 Windows runtime published as a release
+asset of this repository (zlib/SDL3 licensed) and the upstream `gucci-mania`
+release `build.zip`, which carries the game's proprietary native libraries
+(BASS, FFmpeg). Neither lives in git and no absolute path appears in any script.
+Full reference: `docs/BUILD.md`.
 
-The script deletes the `bin` tree and the packed archives before copying, so
-stale DLLs cannot survive. `<play dir>\userdata\` (charts, scores, settings,
-skins) is created once from `userdata-template/` and **never touched again**.
-
-Start with `<play dir>\Ripresa.exe`; add `--console` for a log window.
+The build deletes `bin` and the packed archives before copying, so stale DLLs
+cannot survive, and `<play dir>\userdata\` (charts, scores, settings, skins) is
+created once from `userdata-template/` and never touched again. Start with
+`<play dir>\Ripresa.exe`; add `--console` for a log window.
 
 ## Diagnostics (kept in the source, off by default)
 
@@ -116,7 +120,7 @@ Recorded experiments and both failed and successful attempts live in
 | `packages/osu_ui/` | osu!-style UI package (MIT, © Thetan) |
 | `packages/optional/` | Optional plugins: MinaCalc, PlayerProfile, ManipFactor |
 | `tools/` | `build-play.bat`, `judge-frametime.py` |
-| `docs/` | `UPSTREAM.md`, `DEBUG.md`, `FRAME-TIME-EXPERIMENTS.md` |
+| `docs/` | `BUILD.md`, `UPSTREAM.md`, `DEBUG.md`, `FRAME-TIME-EXPERIMENTS.md` |
 | `THIRD_PARTY.md` | Licensing: GPL/MIT/OFL/CC, BASS, distribution obligations |
 | `AGENTS.md` | Rules for automated agents in this checkout |
 | `legacy/` | Frozen upstream launcher / build toolchain. Not used by the build. |
@@ -197,26 +201,27 @@ Vulkan 路径实测：帧成对产出（约 12.9 ms 然后约 1 ms），两帧�
 
 ## 构建与运行
 
-仓库只放源码，可玩目录在仓库外组装：
+仓库只放源码，运行时也不进仓库。`tools/runtime.json` 用「文件大小 + sha256」钉住
+运行时的每个文件，并声明它来自哪两个公开压缩包；`tools\build-play.bat` 先解析、
+逐文件校验，通过后才组装可玩目录。
 
 ```bat
 tools\build-play.bat
 ```
 
-默认路径（可用 `RIPERSA_PLAY`、`RIPERSA_LOVE12`、`RIPERSA_RUNTIME` 或位置参数
-覆盖）：
+- 可玩目录：`%RIPERSA_PLAY%`，默认 `<repo>\..\ripresa-play`
+- 运行时：`%RIPERSA_RUNTIME%`，否则用缓存
+  `%LOCALAPPDATA%\Ripresa\runtime\<manifest 版本>`（`%RIPERSA_CACHE%` 可改位置）
+- 首次使用会自动下载并校验：`python tools\fetch-runtime.py`
+  （另有 `--verify DIR`、`--import DIR`、`--offline`、`--print-dir`）
 
-- 可玩目录：`<repo>\..\ripresa-play`
-- LÖVE 12 运行时：`<repo>\..\ripresa-runtime-love12`——一个扁平目录，含
-  `love.exe`、`lovec.exe` 与全部 DLL（LÖVE 12 加游戏原生库）
-- 回退运行时：`<repo>\..\gucci-src\reference\0.3-alpha3\extracted\build`
-  （上游 11.5 release 构建，走 OpenGL）
+两个固定来源：本仓库以发布资产形式提供的 LÖVE 12 Windows 运行时（zlib/SDL3 授权），
+以及上游 `gucci-mania` release 的 `build.zip`（含 BASS、FFmpeg 等专有原生库）。
+两者都不进 git，任何脚本里都没有本机绝对路径。完整说明见 `docs/BUILD.md`。
 
-脚本会先删除整个 `bin` 目录与旧压缩包再拷贝，旧 DLL 不会残留。
-`<play dir>\userdata\`（谱面、成绩、设置、皮肤）只在首次从 `userdata-template/`
-生成，之后**永不触碰**。
-
-用 `<play dir>\Ripresa.exe` 启动；加 `--console` 可看到日志窗口。
+构建会先删除 `bin` 与旧压缩包，旧 DLL 不会残留；`<play dir>\userdata\`（谱面、
+成绩、设置、皮肤）只在首次从 `userdata-template/` 生成，之后永不触碰。用
+`<play dir>\Ripresa.exe` 启动，加 `--console` 看日志。
 
 ## 诊断（源码自带，默认关闭）
 
@@ -247,7 +252,7 @@ tools\build-play.bat
 | `packages/osu_ui/` | osu! 风格 UI 包（MIT，© Thetan） |
 | `packages/optional/` | 可选插件：MinaCalc、PlayerProfile、ManipFactor |
 | `tools/` | `build-play.bat`、`judge-frametime.py` |
-| `docs/` | `UPSTREAM.md`、`DEBUG.md`、`FRAME-TIME-EXPERIMENTS.md` |
+| `docs/` | `BUILD.md`、`UPSTREAM.md`、`DEBUG.md`、`FRAME-TIME-EXPERIMENTS.md` |
 | `THIRD_PARTY.md` | 授权：GPL/MIT/OFL/CC、BASS、分发义务 |
 | `AGENTS.md` | 本仓库的自动化代理规则 |
 | `legacy/` | 冻结的上游启动器/构建工具链，不参与构建 |

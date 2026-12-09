@@ -8,7 +8,9 @@ Repository conventions for automated agents working in this checkout.
 1. `docs/UPSTREAM.md` explains provenance; `THIRD_PARTY.md` covers licensing.
 2. `engine/` is the only build source (`game.love` contents). `legacy/` is frozen
    history — never copy `legacy/love/` over `engine/`.
-3. The repository is source-only. Build the playable game with
+3. The runtime is hash-pinned by `tools/runtime.json` and resolved by
+   `tools/fetch-runtime.py`; never hardcode a machine path into the build.
+   The repository is source-only. Build the playable game with
    `tools\build-play.bat` into a play directory **outside** the repo (default
    `<repo>\..\ripresa-play`); never commit runtime data. Archives are deleted
    before repacking so stale entries cannot survive. The build must NEVER

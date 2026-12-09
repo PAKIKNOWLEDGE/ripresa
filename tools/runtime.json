@@ -1,0 +1,221 @@
+{
+ "version": "love12-7fb190f-win64",
+ "notes": "Flat Windows x64 runtime: LOVE 12 nightly (Vulkan) plus the game's native libraries.",
+ "files": [
+  {
+   "path": "7z.dll",
+   "size": 197952,
+   "sha256": "446a30919acee7052cf791537256bd0a57ca45e302fc352c7cd8dc38016f3b00"
+  },
+  {
+   "path": "OpenAL32.dll",
+   "size": 1420288,
+   "sha256": "916cc61ca935a8e9683268640df60bbf8c0fbf99b5995cdf352fe5686622db85"
+  },
+  {
+   "path": "SDL3.dll",
+   "size": 2734592,
+   "sha256": "2e09a37956d9765a637e0586a7a3e5c598d5aaa1a2c5ee738f2924425a868644"
+  },
+  {
+   "path": "avcodec-61.dll",
+   "size": 82085888,
+   "sha256": "08a2d04f75cce7185433a2dd4773f5ad72dcbcdf768ac3cf3e2f733cacf12268"
+  },
+  {
+   "path": "avdevice-61.dll",
+   "size": 5124608,
+   "sha256": "8fbd452d1426c739431413b765d6c9b62d794f052e351122b1dbd53222886a7e"
+  },
+  {
+   "path": "avfilter-10.dll",
+   "size": 27395072,
+   "sha256": "1e2ddda5c5ae1975650ee5dfbba976fafca8066c6e723f71c707cb61d82d0a9e"
+  },
+  {
+   "path": "avformat-61.dll",
+   "size": 18771968,
+   "sha256": "70728d0802a953e9a1cb630709aeba48f21f543a4f9006bfb67efac29a8165a7"
+  },
+  {
+   "path": "avutil-59.dll",
+   "size": 2695168,
+   "sha256": "4276de6ad308842bf0c7579f2548af4a0bc5a666dfa19ee93fd4b061c886883a"
+  },
+  {
+   "path": "bass.dll",
+   "size": 160288,
+   "sha256": "94ff6f6d935292b6664779b06ddd6a63db274c962dc15e18723f9a46c5529d4f"
+  },
+  {
+   "path": "bass_fx.dll",
+   "size": 88064,
+   "sha256": "a6e1847eef52d882b4137af514d834c2e220daceb417c821d1e502fb7a34c84a"
+  },
+  {
+   "path": "bassopus.dll",
+   "size": 85448,
+   "sha256": "f56fd9bd59bcf510f1d61855f6dc564205ef57a8a01ebabe4d1e199bf7c1677e"
+  },
+  {
+   "path": "discord-rpc.dll",
+   "size": 399880,
+   "sha256": "5cc2e504800cf4ed2f4781364f661ea22349658ddc391b5d54195e573109d87b"
+  },
+  {
+   "path": "libcharset-1.dll",
+   "size": 19994,
+   "sha256": "b0849de972b9a710cb72a55615fe9353382c4632506f37f824e227f30f3e9590"
+  },
+  {
+   "path": "libcrypto-3-x64.dll",
+   "size": 5140992,
+   "sha256": "88bf07a83382d5852813afea50487e80114872b9a81555bc1bb8926b6c8dd5ee"
+  },
+  {
+   "path": "libcurl.dll",
+   "size": 1089144,
+   "sha256": "6bf39c14f052f0682b64813913217b42e9a0d0db92b93814c21a15409336b8bf"
+  },
+  {
+   "path": "libfftw3-3.dll",
+   "size": 2712765,
+   "sha256": "001a835d2f25ac0661580d67db5622157c28481c06a7f3ef45ad939839bf54a1"
+  },
+  {
+   "path": "libiconv-2.dll",
+   "size": 949878,
+   "sha256": "a43a1a778fc1f6f49851b8ba71a8dc46ff0d8ce1f565ded1e03e4b9a4a3beb76"
+  },
+  {
+   "path": "libssl-3-x64.dll",
+   "size": 776192,
+   "sha256": "d981e3add50f1d0f00191d89c52982a8f437e0194f5919226c645524ebfe1497"
+  },
+  {
+   "path": "love.dll",
+   "size": 8179712,
+   "sha256": "cc53b7a7df3ee023ed848b726b8f5e34c2b615a2f449ad5ebb33ee12e4f7997f"
+  },
+  {
+   "path": "love.exe",
+   "size": 51712,
+   "sha256": "fd53773dfc11243fba570d6a6cb935af05c91d111e5d5a05d749522c58397d34"
+  },
+  {
+   "path": "lovec.exe",
+   "size": 51712,
+   "sha256": "a810f8ddc74449eb7e04a3255fb6dcef9872372bedba20c6225b30ed06507d71"
+  },
+  {
+   "path": "lua51.dll",
+   "size": 608768,
+   "sha256": "d43899ed6a54beb05c29bd495ae44349d8884b2e648b17ffb3bec5287158aa3a"
+  },
+  {
+   "path": "luamidi.dll",
+   "size": 87552,
+   "sha256": "3c77ebdad107a6ca5541cad71f6f9dd004644fd81a6bfeddc84a4d47c9f0c71b"
+  },
+  {
+   "path": "minacalc.dll",
+   "size": 179712,
+   "sha256": "6d5cd984a73c6a82ccf270eed3d555560516d34728adaae37db9468cdd53fdab"
+  },
+  {
+   "path": "mpg123.dll",
+   "size": 217088,
+   "sha256": "0ae6f45d645f9c183cf5388da43f98b0093e7654543efee22737ca9c266e823e"
+  },
+  {
+   "path": "msvcp120.dll",
+   "size": 660128,
+   "sha256": "2abf0aab5a3c5ae9424b64e9d19d9d6d4aebc67814d7e92e4927b9798fef2848"
+  },
+  {
+   "path": "msvcp140.dll",
+   "size": 652136,
+   "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+  },
+  {
+   "path": "msvcp140_1.dll",
+   "size": 35696,
+   "sha256": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9"
+  },
+  {
+   "path": "msvcp140_2.dll",
+   "size": 271800,
+   "sha256": "56318c983acc3914f8523be61f6b1f1c91e6c1ae4b6c531169882aa59baaec6b"
+  },
+  {
+   "path": "msvcp140_atomic_wait.dll",
+   "size": 58736,
+   "sha256": "8b10c6bd4c3c427ce7c8be96ef0fef0f8187bc236962be62a03caef834b37dcd"
+  },
+  {
+   "path": "msvcp140_codecvt_ids.dll",
+   "size": 31080,
+   "sha256": "695dbb4921cc1536429d238488cbee73581357a2fa05bb5c87b0f6ae48efcaca"
+  },
+  {
+   "path": "msvcr120.dll",
+   "size": 963232,
+   "sha256": "ad32240bb1de55c3f5fcac8789f583a17057f9d14914c538c2a7a5ad346b341c"
+  },
+  {
+   "path": "postproc-58.dll",
+   "size": 90112,
+   "sha256": "dcc041b234d3b4a49a647f3b64bcfe9a6d573b76fd4f13f4c68e7241f78b62d4"
+  },
+  {
+   "path": "sqlite3.dll",
+   "size": 2167296,
+   "sha256": "e9bb6b3479ea2d9d188c753049dd81a7b0c43e339db56fc2c3cabcebdf0bd5f8"
+  },
+  {
+   "path": "swresample-5.dll",
+   "size": 637440,
+   "sha256": "ae2bd0df94cece1757d39454df5f27bc1459d74f9b50a2ee4fa8923cab6eb50a"
+  },
+  {
+   "path": "swscale-8.dll",
+   "size": 646144,
+   "sha256": "df468e5854742ee06702e39cdda8ff82d03e9d13402ff206b278bac2d1f9dfac"
+  },
+  {
+   "path": "vcruntime140.dll",
+   "size": 176488,
+   "sha256": "eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0"
+  },
+  {
+   "path": "vcruntime140_1.dll",
+   "size": 50544,
+   "sha256": "a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63"
+  },
+  {
+   "path": "video.dll",
+   "size": 106219,
+   "sha256": "dcb9cf3357e35bb4e9be39052798904983a832440fd0387c82ac914721f785d4"
+  },
+  {
+   "path": "z.dll",
+   "size": 85504,
+   "sha256": "0ec64c1bd96de66dd59f51885ba674d6af94c41b34a6be46b57322634c195c47"
+  }
+ ],
+ "sources": {
+  "love12": {
+   "url": "https://github.com/PAKIKNOWLEDGE/ripresa/releases/download/runtime-love12/love12-win64.zip",
+   "sha256": "818ae7f69432357304703da92c6b7865db580f347dca9361b576d717227fb28d",
+   "kind": "zip-flat",
+   "note": "LOVE 12 nightly (commit 7fb190f) win64 runtime; zlib/SDL3 licensed."
+  },
+  "upstream": {
+   "url": "https://github.com/Nimue-lua/gucci-mania/releases/download/0.3-alpha3/build.zip",
+   "sha256": "ad7088aceea72d4b17445b728163b1f78caaa4777fdde7cb167914b9fe850e5b",
+   "kind": "zip-members",
+   "prefix": "build/bin/win64/",
+   "note": "Game-specific native libraries (BASS, FFmpeg, sqlite, ...). Taken from the upstream release instead of being redistributed here."
+  }
+ }
+}
