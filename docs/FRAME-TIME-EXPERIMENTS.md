@@ -84,3 +84,31 @@ Owner verdict: "osu!lazer-level smoothness."
 Remaining known issue in the same sessions: the notechart load freeze
 (max frame time ≈1.0–2.0 s) at gameplay entry is still present and unrelated to
 presentation pacing.
+
+## 2026-12-10: LÖVE 12 + Vulkan baseline, open item parked
+
+Final steady-state measurement on the owner's machine (exclusive fullscreen,
+vsync=1, fps=144, present pacing active), 12579 frames / 93.2s:
+
+| metric | value |
+|---|---|
+| dt median | 6.96 ms (144 Hz) |
+| p95 / p99 | 7.46 / 7.56 ms |
+| frames >12ms | 13 (0.103%) |
+| frames >20ms | 11 (0.087%) |
+| frames >50ms | 8 (0.064%) |
+
+Steady-state frame pacing is at the display rate with sub-millisecond spread;
+the 12.9ms/1ms bunching is gone (0 pairs).
+
+Remaining stalls are *not* frame pacing. With `slowupdate.log` attribution
+(any model update >= 20ms), all attributed entries point at the osu_ui view
+update (`ui`): 654ms and 128ms during startup, 38ms once mid-play. The
+multi-second stalls (1082ms @5.96s, 551ms @13.33s, 404ms @22.09s, 1948ms
+@93.05s) spend most of their time outside every measured segment
+(event/update/draw/pacing), so they are not attributable with the current
+probe. They are intermittent: the owner reports sessions with none at all.
+
+Status: parked. The probe is marker-gated (`frametime` file in the play dir);
+without the marker the game does no probe work. To resume, drop the marker,
+play, and read `frametime.log` + `slowupdate.log`.
