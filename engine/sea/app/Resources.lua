@@ -30,8 +30,6 @@ local ChartmetaResource = require("sea.chart.http.ChartmetaResource")
 local ChartdiffResource = require("sea.chart.http.ChartdiffResource")
 local ChartplayResource = require("sea.chart.http.ChartplayResource")
 
-local WebsocketResource = require("sea.shared.http.WebsocketResource")
-
 ---@class sea.Resources
 ---@operator call: sea.Resources
 local Resources = class()
@@ -71,8 +69,6 @@ function Resources:new(domain, server_remote, views, sessions, app_config)
 	self.chartmeta = ChartmetaResource(nil, views)
 	self.chartdiff = ChartdiffResource(nil, views)
 	self.chartplay = ChartplayResource(nil, views)
-
-	self.websocket = WebsocketResource(server_remote, views)
 end
 
 function Resources:getList()
@@ -106,8 +102,6 @@ function Resources:getList()
 		self.chartmeta,
 		self.chartdiff,
 		self.chartplay,
-
-		self.websocket,
 	}
 end
 

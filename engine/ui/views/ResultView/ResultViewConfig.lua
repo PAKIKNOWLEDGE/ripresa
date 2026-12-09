@@ -9,7 +9,6 @@ local GaussianBlurView = require("sphere.views.GaussianBlurView")
 local PointGraphView = require("sphere.views.GameplayView.PointGraphView")
 local ScoreListView = require("ui.views.ResultView.ScoreListView")
 local ModifierIconGridView = require("ui.views.SelectView.ModifierIconGridView")
-local MatchPlayersView = require("sphere.views.GameplayView.MatchPlayersView")
 local TextCellImView = require("ui.imviews.TextCellImView")
 local Format = require("sphere.views.Format")
 local RoundedRectangle = require("ui.views.RoundedRectangle")
@@ -779,23 +778,11 @@ local function BottomScreenMenu(self)
 	if imgui.TextOnlyButton("replay", "watch", 72 * 1.5, h) then
 		self:play("replay")
 	end
-	if scoreItem and chartplay and scoreItem.id == chartplay.id and not scoreItem.file then
-		if imgui.TextOnlyButton("submit", "resubmit", 72 * 2, h) then
-			self.game.onlineModel.onlineScoreManager:submit(self.game.selectModel.chartview, scoreItem.replay_hash)
-		end
-	end
 	if imgui.TextOnlyButton("to osr", "to osr", 72 * 1.5, h) then
 		local chart = self.game.selectModel:loadChartAbsolute()
 		self.game.replayModel:saveOsr(chart.chartmeta)
 	end
 	just.row()
-end
-
----@param self table
-local function MatchPlayers(self)
-	Layout:move("column1")
-	MatchPlayersView.game = self.game
-	MatchPlayersView:draw()
 end
 
 return function(self)
@@ -817,5 +804,4 @@ return function(self)
 	Judgements(self)
 	JudgementsDropdown(self)
 	JudgementsAccuracy(self)
-	MatchPlayers(self)
 end

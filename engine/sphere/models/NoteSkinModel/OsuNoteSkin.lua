@@ -490,8 +490,6 @@ function OsuNoteSkin:load()
 		radius = 1.5,
 		count = 20,
 	})
-
-	BasePlayfield.addMatchPlayers(playfield)
 end
 
 ---@param key number

@@ -84,10 +84,6 @@ function BasePlayfield:addBaseHitError()
 	})
 end
 
-function BasePlayfield:addBaseMatchPlayers()
-	self:addMatchPlayers()
-end
-
 ---@param elements table?
 function BasePlayfield:addBaseElements(elements)
 	if not elements then
@@ -97,7 +93,6 @@ function BasePlayfield:addBaseElements(elements)
 		self:addBaseAccuracy()
 		self:addBaseCombo()
 		self:addBaseHitError()
-		self:addBaseMatchPlayers()
 		return
 	end
 	for i, element in ipairs(elements) do
@@ -113,8 +108,6 @@ function BasePlayfield:addBaseElements(elements)
 			self:addBaseCombo()
 		elseif element == "hit error" then
 			self:addBaseHitError()
-		elseif element == "match players" then
-			self:addBaseMatchPlayers()
 		end
 	end
 end

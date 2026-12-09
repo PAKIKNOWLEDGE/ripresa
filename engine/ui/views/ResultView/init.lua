@@ -76,10 +76,6 @@ end)
 
 function ResultView:quit()
 	self.game.resultController:unload()
-	if self.game.multiplayerModel.client:isInRoom() then
-		self:changeScreen("multiplayerView")
-		return
-	end
 	self:changeScreen("selectView")
 end
 

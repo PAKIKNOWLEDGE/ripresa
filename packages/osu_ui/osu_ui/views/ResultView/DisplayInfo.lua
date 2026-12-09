@@ -150,7 +150,7 @@ function DisplayInfo:getChartInfo()
 
 	local time = os.date("%d/%m/%Y %H:%M:%S.", score_item.submitted_at)
 	local creator = chartview.creator
-	local username = self.configs.online.user.name or self.configs.osu_ui.offlineNickname
+	local username = self.configs.osu_ui.offlineNickname
 	local second_row = text.SongSelection_BeatmapInfoCreator:format(creator)
 
 	if chartview.format == "stepmania" then

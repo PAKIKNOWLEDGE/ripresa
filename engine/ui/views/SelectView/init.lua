@@ -5,11 +5,8 @@ local Layout = require("ui.views.SelectView.Layout")
 local SelectViewConfig = require("ui.views.SelectView.SelectViewConfig")
 local NotechartsSubscreen = require("ui.views.SelectView.NotechartsSubscreen")
 local CollectionsSubscreen = require("ui.views.SelectView.CollectionsSubscreen")
-local OsudirectSubscreen = require("ui.views.SelectView.OsudirectSubscreen")
 local Background = require("ui.views.SelectView.Background")
 local ChartPreviewView = require("sphere.views.SelectView.ChartPreviewView")
-
-local ChartmetaKey = require("sea.chart.ChartmetaKey")
 
 ---@class ui.SelectView: ui.ScreenView
 ---@operator call: ui.SelectView
@@ -69,11 +66,6 @@ function SelectView:draw()
 		if kp("tab") then self:switchToNoteCharts()
 		end
 		CollectionsSubscreen(self)
-	elseif self.subscreen == "osudirect" then
-		if kp("escape") or kp("tab") then
-			self:switchToCollections()
-		end
-		OsudirectSubscreen(self)
 	end
 
 	just.container()
@@ -82,17 +74,6 @@ end
 function SelectView:play()
 	local selectModel = self.game.selectModel
 	if not selectModel:notechartExists() then
-		return
-	end
-
-	local multiplayerModel = self.game.multiplayerModel
-	if multiplayerModel.client:isInRoom() and not multiplayerModel.client.is_playing then
-		local chartmeta_key = ChartmetaKey()
-		chartmeta_key.hash = selectModel.chartview.hash
-		chartmeta_key.index = selectModel.chartview.index
-
-		multiplayerModel.client:updateChartmetaKey(chartmeta_key)
-		self:changeScreen("multiplayerView")
 		return
 	end
 
@@ -121,13 +102,6 @@ end
 
 function SelectView:switchToCollections()
 	self.subscreen = "collections"
-	just.focus()
-end
-
-function SelectView:switchToOsudirect()
-	self.searchMode = "osudirect"
-	self.subscreen = "osudirect"
-	self.game.osudirectModel:searchNoDebounce()
 	just.focus()
 end
 

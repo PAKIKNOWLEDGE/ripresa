@@ -16,7 +16,6 @@ local InputView = require("sphere.views.GameplayView.InputView")
 local InputAnimationView = require("sphere.views.GameplayView.InputAnimationView")
 local JudgementView = require("sphere.views.GameplayView.JudgementView")
 local DeltaTimeJudgementView = require("sphere.views.GameplayView.DeltaTimeJudgementView")
-local MatchPlayersView = require("sphere.views.GameplayView.MatchPlayersView")
 
 ---@class sphere.PlayfieldVsrg
 ---@operator call: sphere.PlayfieldVsrg
@@ -589,22 +588,6 @@ function PlayfieldVsrg:addHitError(object)
 	object.count = object.count or 1
 	object.unit = object.unit or 0.16
 	return self:add(HitErrorView(object))
-end
-
----@return table
-function PlayfieldVsrg:addMatchPlayers()
-	local object = {}
-	object.subscreen = "gameplay"
-	object.transform = self:newTransform(1920, 1080, "left")
-	function object:draw()
-		local gfx_util = require("gfx_util")
-		love.graphics.replaceTransform(gfx_util.transform(self.transform))
-		love.graphics.translate(20, 540)
-		MatchPlayersView.game = self.game
-		MatchPlayersView:draw()
-	end
-
-	return self:add(object)
 end
 
 ---@param covers table?

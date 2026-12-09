@@ -7,7 +7,6 @@ local imgui = require("imgui")
 
 local BackgroundView = require("sphere.views.BackgroundView")
 local GaussianBlurView = require("sphere.views.GaussianBlurView")
-local UserInfoView = require("ui.views.UserInfoView")
 local LogoImView = require("ui.imviews.LogoImView")
 
 local Layout = require("ui.views.SelectView.Layout")
@@ -35,17 +34,7 @@ end
 local function Header(self)
 	local w, h = Layout:move("column1", "header")
 
-	---@type sphere.GameController
-	local game = self.game
-
-	local sea_client = game.seaClient
-	local user = sea_client.client:getUser()
-	local username = user and user.name or "Not logged in"
-
 	just.row(true)
-	if UserInfoView:draw(w, h, username, sea_client.connected) then
-		self.gameView:setModal(require("ui.views.OnlineView"))
-	end
 	just.offset(0)
 
 	LogoImView("logo", h, 0.5)

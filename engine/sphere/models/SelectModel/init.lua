@@ -24,9 +24,8 @@ SelectModel.debounceTime = 0.5
 
 ---@param configModel sphere.ConfigModel
 ---@param cacheModel sphere.CacheModel
----@param onlineModel sphere.OnlineModel
 ---@param replayBase sea.ReplayBase
-function SelectModel:new(configModel, cacheModel, onlineModel, replayBase)
+function SelectModel:new(configModel, cacheModel, replayBase)
 	self.configModel = configModel
 	self.cacheModel = cacheModel
 	self.replayBase = replayBase
@@ -40,7 +39,6 @@ function SelectModel:new(configModel, cacheModel, onlineModel, replayBase)
 
 	self.scoreLibrary = ScoreLibrary(
 		configModel,
-		onlineModel,
 		cacheModel
 	)
 end

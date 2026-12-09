@@ -190,28 +190,6 @@ function Select:getPreviewAudioSource()
 end
 
 ---@return string
-function Select:getScoreSource()
-	return self.configs.osu_ui.songSelect.scoreSource
-end
----@return string[]
-function Select:getScoreSources()
-	self.scoreSources = { "local", "online" }
-	return self.scoreSources
-end
----@param index integer
-function Select:setScoreSource(index)
-	local score_source = self.scoreSources[index]
-	self.configs.osu_ui.songSelect.scoreSource = score_source
-	if score_source == "online" then
-		self.configs.select.scoreSourceName = "online"
-		self.selectModel:pullScore()
-		return
-	end
-	self.configs.select.scoreSourceName = "local"
-	self.selectModel:pullScore()
-end
-
----@return string
 function Select:getSortFunction()
 	return self.configs.select.sortFunction
 end
@@ -420,39 +398,9 @@ function Select:notechartExists()
 	return self.game.selectModel:notechartExists()
 end
 
-function Select:openWebNotechart()
-	self.game.selectController:openWebNotechart()
-end
-
 ---@return sphere.InputModel
 function Select:getInputModel()
 	return self.game.inputModel
-end
-
----@return sea.Leaderboard[]
-function Select:getOnlineLeaderboards()
-	return self.game.online_client.leaderboards
-end
-
----@param id integer
----@return sea.Leaderboard
-function Select:getOnlineLeaderboard(id)
-	return self.game.online_client:getLeaderboard(id)
-end
-
----@return sea.Leaderboard?
-function Select:getSelectedLeaderboard()
-	return self:getOnlineLeaderboard(self.configs.osu_ui.leaderboardId)
-end
-
----@return sea.LeaderboardUser?
-function Select:getSelectedLeaderboardUser()
-	return self.game.online_client:getLeaderboardUser(self.configs.osu_ui.leaderboardId)
-end
-
----@return sea.User?
-function Select:getOnlineUser()
-	return self.game.online_client:getUser()
 end
 
 return Select

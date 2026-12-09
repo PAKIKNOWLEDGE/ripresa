@@ -1,11 +1,9 @@
 local class = require("class")
 
 local AssetModel = require("osu_ui.models.AssetModel")
-local ChatModel = require("osu_ui.models.ChatModel")
 local ModPresetModel = require("osu_ui.models.ModPresetModel")
 
 local SelectAPI = require("game_api.Select")
-local MultiplayerAPI = require("game_api.Multiplayer")
 local GameplayAPI = require("game_api.Gameplay")
 local ResultAPI = require("game_api.Result")
 local LocationsAPI = require("game_api.Locations")
@@ -31,21 +29,14 @@ function UserInterface:new(game, mount_path)
 	game.persistence:openAndReadThemeConfig("osu_ui", mount_path)
 
 	self.assetModel = AssetModel(game.persistence.configModel, mount_path)
-	self.chatModel = ChatModel()
 	self.modPresetModel = ModPresetModel(game.replayBase)
 
 	self.selectApi = SelectAPI(game)
-	self.multiplayerApi = MultiplayerAPI(game)
 	self.gameplayApi = GameplayAPI(game)
 	self.resultApi = ResultAPI(game)
 	self.locationsApi = LocationsAPI(game)
 
 	self.isGucci = GUCCI_MANIA ~= nil
-
-	if self.isGucci then
-		---@type table
-		self.updater = game.gucciUpdater
-	end
 
 	self.selectApi:listenForNotechartChanges(function()
 		self:receive({ name = "event_notechartChanged" })
@@ -102,8 +93,7 @@ function UserInterface:afterLoad(dt)
 	local msd_calc = self.pkgs.msdCalc
 	if msd_calc then
 		if msd_calc.error and type(msd_calc.error) == "string" then
-			local chat = self.chatModel:getChannel("#general")
-			chat:addMessage({ text = msd_calc.error .."\n", messageColor = { 1, 0.2, 0.2, 1 }})
+			print(msd_calc.error)
 		end
 	end
 

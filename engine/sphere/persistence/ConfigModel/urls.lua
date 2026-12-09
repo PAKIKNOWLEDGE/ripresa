@@ -1,1 +1,0 @@
-return {host="https://soundsphere.xyz",multiplayer="soundsphere.xyz:9000",osu={background="https://assets.ppy.sh/beatmaps/%s/covers/cover.jpg",download="https://catboy.best/d/%s",preview="https://b.ppy.sh/preview/%s.mp3",search="https://catboy.best/api/v2/search"},update="https://dl.soundsphere.xyz/files.json",websocket="wss://soundsphere.xyz/ws"}

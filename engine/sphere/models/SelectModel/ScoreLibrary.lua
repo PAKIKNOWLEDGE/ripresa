@@ -1,8 +1,6 @@
 local thread = require("thread")
 local erfunc = require("libchart.erfunc")
 local class = require("class")
-local ChartdiffKey = require("sea.chart.ChartdiffKey")
-local ChartmetaKey = require("sea.chart.ChartmetaKey")
 
 ---@class sphere.ScoreLibrary
 ---@operator call: sphere.ScoreLibrary
@@ -10,15 +8,12 @@ local ScoreLibrary = class()
 
 ScoreLibrary.scoreSources = {
 	"local",
-	"online",
 }
 
 ---@param configModel sphere.ConfigModel
----@param onlineModel sphere.OnlineModel
 ---@param cacheModel sphere.CacheModel
-function ScoreLibrary:new(configModel, onlineModel, cacheModel)
+function ScoreLibrary:new(configModel, cacheModel)
 	self.configModel = configModel
-	self.onlineModel = onlineModel
 	self.cacheModel = cacheModel
 
 	self.items = {}
@@ -70,12 +65,7 @@ function ScoreLibrary:updateItemsAsync(chartview, exact)
 
 	self.items = {}
 
-	local select = self.configModel.configs.select
-	if select.scoreSourceName == "online" then
-		self:updateItemsOnline(chartview, exact)
-	else
-		self:updateItemsLocal(chartview, exact)
-	end
+	self:updateItemsLocal(chartview, exact)
 
 	-- if self.hash .. self.index ~= hash_index then
 	-- 	return self:updateItemsAsync(chartview, exact)
@@ -83,35 +73,6 @@ function ScoreLibrary:updateItemsAsync(chartview, exact)
 end
 
 ScoreLibrary.updateItems = thread.coro(ScoreLibrary.updateItemsAsync)
-
----@param chartview table
----@param exact boolean?
-function ScoreLibrary:updateItemsOnline(chartview, exact)
-	local sea_client = self.onlineModel.authManager.sea_client
-	if not sea_client.connected then
-		return
-	end
-
-	local remote = sea_client.remote
-
-	---@type sea.Chartplay[]?, string?
-	local chartplays, err
-	if exact then
-		local chartdiff_key = ChartdiffKey()
-		chartdiff_key:importChartdiffKey(chartview)
-		chartplays, err = remote.submission:getBestChartplaysForChartdiff(chartdiff_key)
-	else
-		local chartmeta_key = ChartmetaKey()
-		chartmeta_key:importChartmetaKey(chartview)
-		chartplays, err = remote.submission:getBestChartplaysForChartmeta(chartmeta_key)
-	end
-	if not chartplays then
-		print(err)
-	end
-	chartplays = chartplays or {}
-
-	self.items = self:filterScores(chartplays)
-end
 
 ---@param chartview table
 ---@param exact boolean?

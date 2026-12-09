@@ -5,8 +5,6 @@ local icons = require("sphere.assets.icons")
 local gfx_util = require("gfx_util")
 local time_util = require("time_util")
 local imgui = require("imgui")
-local format = require("sea.shared.format")
-local RatingCalc = require("sea.leaderboards.RatingCalc")
 
 local BackgroundView = require("sphere.views.BackgroundView")
 local ScoreListView = require("ui.views.SelectView.ScoreListView")
@@ -185,10 +183,6 @@ local function ChartCells(self)
 	TextCellImView(w, h, "right", "offset", localOffset)
 	TextCellImView(w, h, "right", "format", format)
 	just.row()
-
-	if self.game.multiplayerModel.client:isInRoom() then
-		return
-	end
 
 	w, h = Layout:move("column2row1")
 	love.graphics.translate(0, h / 2 - 55)
@@ -480,9 +474,6 @@ local function NotechartsSubscreen(self)
 	if imgui.TextOnlyButton("input", "input", w, h) then
 		gameView:setModal(require("ui.views.InputView"))
 	end
-	if imgui.TextOnlyButton("multi", "multi", w, h) then
-		gameView:setModal(require("ui.views.LobbyView"))
-	end
 	just.row()
 
 	w, h = Layout:move("column3", "footer")
@@ -492,11 +483,8 @@ local function NotechartsSubscreen(self)
 	if imgui.TextOnlyButton("pause music", "pause", h, h) then
 		game.previewModel:stop()
 	end
-	if imgui.TextOnlyButton("collections", "collections", w / 2, h) then
+	if imgui.TextOnlyButton("collections", "collections", w, h) then
 		self:switchToCollections()
-	end
-	if imgui.TextOnlyButton("direct", "direct", w / 2, h) then
-		self:switchToOsudirect()
 	end
 	just.row()
 
@@ -533,24 +521,6 @@ local function NotechartsSubscreen(self)
 	just.row()
 
 	w, h = Layout:move("column1row1row1")
-
-	-- if imgui.IconOnlyButton("open notechart page", icons("info_outline"), h, 0.5) then
-	-- 	self.game.selectController:openWebNotechart()
-	-- end
-
-	local online_client = game.online_client
-	local lb_user = online_client:getLeaderboardUser(1)
-	local lb = online_client:getLeaderboard(1)
-
-	if lb_user and lb then
-		just.indent(36)
-		love.graphics.setFont(spherefonts.get("Noto Sans Mono", 26))
-
-		local label = RatingCalc:postfix(lb.rating_calc)
-		local value = format.float4(lb_user.total_rating)
-
-		imgui.Label("rating label", ("#%s %s %s"):format(lb_user.rank, value, label), h)
-	end
 end
 
 return function(self)

@@ -454,13 +454,11 @@ function drawSection:misc()
 	local settings = self.game.configModel.configs.settings
 	local m = settings.miscellaneous
 
-	m.autoUpdate = imgui.checkbox("autoUpdate", m.autoUpdate, "auto update")
 	m.muteOnUnfocus = imgui.checkbox("muteOnUnfocus", m.muteOnUnfocus, "mute on unfocus")
 	m.showNonManiaCharts = imgui.checkbox("showNonManiaCharts", m.showNonManiaCharts, "show non-mania charts")
 	m.showFPS = imgui.checkbox("showFPS", m.showFPS, "show FPS")
 	m.showTasks = imgui.checkbox("showTasks", m.showTasks, "show tasks")
 	m.showDebugMenu = imgui.checkbox("showDebugMenu", m.showDebugMenu, "show debug menu")
-	m.discordPresence = imgui.checkbox("discordPresence", m.discordPresence, "discord presence")
 	m.generateGifResult = imgui.checkbox("generateGifResult", m.generateGifResult, "generate gif result")
 
 	if imgui.button("error button", "error") then

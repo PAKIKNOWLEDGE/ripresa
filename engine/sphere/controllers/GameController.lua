@@ -1,12 +1,10 @@
 local class = require("class")
 
-local OnlineModel = require("sphere.models.OnlineModel")
 local ModifierSelectModel = require("sphere.models.ModifierSelectModel")
 local NoteSkinModel = require("sphere.models.NoteSkinModel")
 local InputModel = require("sphere.models.InputModel")
 local SelectModel = require("sphere.models.SelectModel")
 local RhythmModel = require("sphere.models.RhythmModel")
-local MultiplayerModel = require("sphere.models.MultiplayerModel")
 local ReplayModel = require("sphere.models.ReplayModel")
 local EditorModel = require("sphere.models.EditorModel")
 local SpeedModel = require("sphere.models.SpeedModel")
@@ -19,7 +17,6 @@ local OffsetModel = require("sphere.models.OffsetModel")
 local SelectController = require("sphere.controllers.SelectController")
 local GameplayController = require("sphere.controllers.GameplayController")
 local ResultController = require("sphere.controllers.ResultController")
-local MultiplayerController = require("sphere.controllers.MultiplayerController")
 local EditorController = require("sphere.controllers.EditorController")
 
 local NotificationModel = require("sphere.ui.NotificationModel")
@@ -32,11 +29,6 @@ local App = require("sphere.app.App")
 local UserInterfaceModel = require("sphere.models.UserInterfaceModel")
 
 local PackageManager = require("sphere.pkg.PackageManager")
-local SeaClient = require("sphere.online.SeaClient")
-local OnlineClient = require("sphere.online.OnlineClient")
-local OnlineWrapper = require("sphere.online.OnlineWrapper")
-local DifftablesSync = require("sea.difftables.DifftablesSync")
-local ClientRemote = require("sea.app.remotes.ClientRemote")
 
 local ComputeContext = require("sea.compute.ComputeContext")
 local ReplayBase = require("sea.replays.ReplayBase")
@@ -52,13 +44,6 @@ function GameController:new()
 	self.app = App(self.persistence)
 	self.uiModel = UserInterfaceModel(self)
 
-	self.online_client = OnlineClient()
-	self.client_remote = ClientRemote(self.online_client, self.persistence.cacheModel)
-	self.seaClient = SeaClient(self.online_client, self.client_remote)
-	self.difftables_sync = DifftablesSync(self.seaClient.remote.difftables, self.persistence.cacheModel.difftablesRepo)
-	self.online_wrapper = OnlineWrapper(self.online_client, self.seaClient.remote)
-
-	self.onlineModel = OnlineModel(self.persistence.configModel, self.seaClient)
 	self.noteSkinModel = NoteSkinModel(self.persistence.configModel, self.packageManager)
 	self.inputModel = InputModel(self.persistence.configModel)
 	self.resourceModel = ResourceModel(
@@ -83,16 +68,6 @@ function GameController:new()
 	self.selectModel = SelectModel(
 		self.persistence.configModel,
 		self.persistence.cacheModel,
-		self.onlineModel,
-		self.replayBase
-	)
-	self.multiplayerModel = MultiplayerModel(
-		self.persistence.cacheModel,
-		self.rhythmModel,
-		self.persistence.configModel,
-		self.selectModel,
-		self.onlineModel,
-		self.persistence.osudirectModel,
 		self.replayBase
 	)
 	self.offsetModel = OffsetModel(
@@ -103,12 +78,10 @@ function GameController:new()
 	self.joystickModel = JoystickModel(self.persistence.configModel)
 
 	self.cacheModel = self.persistence.cacheModel
-	self.osudirectModel = self.persistence.osudirectModel
 	self.configModel = self.persistence.configModel
 	self.fileFinder = self.persistence.fileFinder
 	self.difficultyModel = self.persistence.difficultyModel
 
-	self.discordModel = self.app.discordModel
 	self.windowModel = self.app.windowModel
 
 	self.backgroundModel = BackgroundModel()
@@ -126,10 +99,7 @@ function GameController:new()
 		self.modifierSelectModel,
 		self.noteSkinModel,
 		self.configModel,
-		self.multiplayerModel,
-		self.onlineModel,
 		self.cacheModel,
-		self.osudirectModel,
 		self.windowModel,
 		self.replayBase,
 		self.backgroundModel,
@@ -143,9 +113,6 @@ function GameController:new()
 		self.configModel,
 		self.difficultyModel,
 		self.replayModel,
-		self.multiplayerModel,
-		self.discordModel,
-		self.onlineModel,
 		self.resourceModel,
 		self.windowModel,
 		self.speedModel,
@@ -156,22 +123,14 @@ function GameController:new()
 		self.pauseModel,
 		self.offsetModel,
 		self.previewModel,
-		self.notificationModel,
-		self.seaClient
+		self.notificationModel
 	)
 	self.resultController = ResultController(
 		self.selectModel,
 		self.replayModel,
 		self.rhythmModel,
-		self.onlineModel,
 		self.configModel,
 		self.computeContext,
-		self.replayBase
-	)
-	self.multiplayerController = MultiplayerController(
-		self.multiplayerModel,
-		self.configModel,
-		self.selectModel,
 		self.replayBase
 	)
 	self.editorController = EditorController(
@@ -206,27 +165,14 @@ function GameController:load()
 	self.replayBase:importReplayBase(configModel.configs.play)
 	self.modifierSelectModel:updateAdded()
 
-	self.seaClient:load(self.persistence.configModel.configs.urls.websocket, function()
-		self.onlineModel:load()
-		self.onlineModel.authManager:checkSession()
-		self.online_wrapper:updateLeaderboards()
-		print("sync difftables", self.difftables_sync:sync())
-	end)
-
 	self.noteSkinModel:load()
-	self.osudirectModel:load()
 	self.selectModel:load()
-
-	self.multiplayerController:load()
-
-	self.multiplayerModel:connect()
 
 	self.backgroundModel:load()
 	self.previewModel:load()
 end
 
 function GameController:unload()
-	self.multiplayerController:unload()
 	self.ui:unload()
 	self.app:unload()
 end
@@ -237,17 +183,12 @@ function GameController:update(dt)
 
 	self.joystickModel:update(dt)
 
-	self.multiplayerController:update()
-	self.osudirectModel:update()
-
 	self.cacheModel:update()
 
 	self.backgroundModel:update()
 	self.chartPreviewModel:update()
 	self.ui:update(dt)
 	self.notificationModel:update()
-
-	self.seaClient:update()
 end
 
 function GameController:draw()

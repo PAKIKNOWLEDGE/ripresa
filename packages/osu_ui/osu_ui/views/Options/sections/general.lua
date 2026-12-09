@@ -2,90 +2,16 @@ local version = require("version")
 local ConfirmationModal = require("osu_ui.views.modals.Confirmation")
 local ChartImport = require("osu_ui.views.ChartImport")
 
-local wait_for_login = false
-local wait_for_logout = false
-
-local game_updated = nil
-
----@param group osu.ui.OptionsGroup
-local function login(group)
-	local email_tb = group:textBox({ label = "Email" })
-	local password_tb = group:textBox({ label = "Password", password = true })
-	if email_tb and password_tb then
-		group:button({ label = "Sign In", color = { 0.05, 0.52, 0.65, 1 },
-			onClick = function ()
-				group.game.onlineModel.authManager:login(email_tb.input, password_tb.input)
-				wait_for_login = true
-			end
-		})
-		group:button({ label = "Create an account", color = { 0.05, 0.52, 0.65, 1 },
-			onClick = function ()
-				love.system.openURL("https://soundsphere.xyz/register")
-			end
-		})
-	end
-end
-
----@param group osu.ui.OptionsGroup
-local function loggedIn(group)
-	local username = group.game.configModel.configs.online.user.name
-	group.section:getViewport():triggerEvent("event_nicknameChanged")
-	group:label({
-		height = 100,
-		label = ("You are logged in as %s"):format(username or "?"),
-		onClick = function ()
-			group.game.onlineModel.authManager:logout()
-			wait_for_logout = true
-		end
-	} )
-end
-
 ---@param section osu.ui.OptionsSection
 return function(section)
 	local configs = section.options:getConfigs()
 	local osu = configs.osu_ui ---@cast osu osu.ui.OsuConfig
-	local m = configs.settings.miscellaneous
 	local ss = configs.settings.select
 	local gf = configs.settings.graphics
 	local dim = gf.dim
 
 	local scene = section:findComponent("scene") ---@cast scene osu.ui.Scene
 	local text = scene.localization.text
-
-	section:group("SIGN IN", function(group)
-		local active = next(group.game.configModel.configs.online.session)
-
-		local base_update = group.update
-		function group:update(dt)
-			if wait_for_login then
-				local logged_in = next(group.game.configModel.configs.online.session)
-				if logged_in then
-					local username = group.game.configModel.configs.online.user.name
-					if username then
-						wait_for_login = false
-						group:load()
-						section.options:recalcPositions()
-					end
-				end
-			end
-			if wait_for_logout then
-				local logged_in = next(group.game.configModel.configs.online.session)
-				if not logged_in then
-					wait_for_logout = false
-					section:getViewport():triggerEvent("event_nicknameChanged")
-					group:load()
-					section.options:recalcPositions()
-				end
-			end
-			base_update(group, dt)
-		end
-
-		if active then
-			loggedIn(group)
-		else
-			login(group)
-		end
-	end)
 
 	section:group(text.Options_Graphics_Language, function(group)
 		local localization_list = scene.ui.assetModel:getLocalizationNames()
@@ -106,60 +32,20 @@ return function(section)
 		})
 	end)
 
-	if not scene.ui.isGucci then
-		section:group(text.Options_Updates, function(group)
-			group:checkbox({
-				label = text.Options_Updates_AutoUpdate,
-				key = { m, "autoUpdate" }
-			})
+	section:group(text.Options_Updates, function(group)
+		local git = love.filesystem.getInfo(".git")
+		group:label({
+			label = git and text.Update_Git or text.Update_Complete:format(version.commit:sub(1, 6)),
+			alignX = "left",
+		})
 
-			if game_updated == nil then
-				game_updated = m.autoUpdate
+		group:button({
+			label = text.Options_OpenOsuFolder,
+			onClick = function()
+				love.system.openURL(love.filesystem.getSource())
 			end
-
-			local git = love.filesystem.getInfo(".git")
-			local version_label = git and text.Update_Git or (game_updated and text.Update_Complete:format(version.commit:sub(1, 6)) or text.Update_NotComplete)
-
-			group:label({
-				label = version_label,
-				alignX = "left",
-			})
-
-			group:button({
-				label = text.Options_OpenOsuFolder,
-				onClick = function()
-					love.system.openURL(love.filesystem.getSource())
-				end
-			})
-		end)
-	else
-		section:group(text.Options_Updates, function(group)
-			local updater = scene.ui.updater
-
-			local label = group:label({
-				label = updater.status,
-				alignX = "left",
-				height = 100,
-			})
-			if label then
-				---@param this ui.Label
-				function label.update(this)
-					---@type string
-					local status = updater.status
-					if this.text ~= status then
-						this:replaceText(updater.status)
-					end
-				end
-			end
-
-			group:button({
-				label = text.Options_OpenOsuFolder,
-				onClick = function()
-					love.system.openURL(love.filesystem.getSource())
-				end
-			})
-		end)
-	end
+		})
+	end)
 
 	section:group(text.Options_OtherGames, function(group)
 		local other_games = scene.ui.otherGames

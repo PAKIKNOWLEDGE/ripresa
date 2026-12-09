@@ -81,7 +81,7 @@ function View:openSecondMenu()
 	end
 end
 
----@param screen_name "select" | "lobbyList" | "editor" | "osuDirect"
+---@param screen_name "select" | "editor"
 function View:toNextView(screen_name)
 	if self.locked then
 		return
@@ -147,11 +147,6 @@ function View:keyPressed(event)
 		self:logoClicked()
 		self.logo:clickAnimation()
 		return true
-	elseif event[2] == "f9" then
-		local chat = self.scene.chat
-		if chat then
-			chat:toggle()
-		end
 	end
 end
 
@@ -670,17 +665,8 @@ function View:load()
 			self:toNextView("select")
 		end
 	}))
-	self.secondMenu:addChild("multiplayer", LogoButton({
-		x = 0, y = 205,
-		idleImage = assets:loadImage("menu-button-multiplayer"),
-		hoverImage = assets:loadImage("menu-button-multiplayer-over"),
-		clickSound = assets:loadAudio("menu-multiplayer-click"),
-		onClick = function()
-			--self:toNextView("lobbyList")
-		end
-	}))
 	self.secondMenu:addChild("back", LogoButton({
-		x = 0, y = 305,
+		x = 0, y = 205,
 		idleImage = assets:loadImage("menu-button-back"),
 		hoverImage = assets:loadImage("menu-button-back-over"),
 		clickSound = assets:loadAudio("menuhit"),

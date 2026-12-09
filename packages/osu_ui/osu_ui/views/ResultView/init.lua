@@ -629,28 +629,6 @@ function View:load(score_loaded)
 	})) ---@cast scores osu.ui.ResultScores
 	self.scores = scores
 
-
-	---- FAKE BUTTONS ----
-	self:addChild("showChat", ImageButton({
-		x = width - 4, y = height + 3,
-		origin = { x = 1, y = 1 },
-		idleImage = assets:loadImage("overlay-show"),
-		z = 0.4,
-		onClick = function ()
-			self.scene.chat:fade(1)
-		end
-	}))
-
-	self:addChild("onlineUsers", ImageButton({
-		x = width - 100, y = height + 3,
-		origin = { x = 1, y = 1 },
-		idleImage = assets:loadImage("overlay-online"),
-		alpha = 0.5,
-		z = 0.4,
-		onClick = function ()
-		end
-	}))
-
 	local online_ranking = area:addChild("onlineRanking", Button({
 		x = width / 2 - 160, y = height - 41.6,
 		label = "▼ Online Ranking ▼",

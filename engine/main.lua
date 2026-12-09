@@ -189,10 +189,8 @@ end)
 thread.coro(function()
 	thread.stopThreads()
 
-	local Updater = require("gucci_updater")
 	local GameController = require("sphere.controllers.GameController")
 	game = GameController()
-	game.gucciUpdater = Updater()
 
 	game:load()
 
@@ -201,13 +199,10 @@ thread.coro(function()
 
 	love.quit = function(...)
 		print("Quitting")
-		game.gucciUpdater:applyUpdate()
 		loop.quitting = true
 		return true
 	end
 
 	defaultLoop = loop:run()
 	loop:add(game)
-
-	game.gucciUpdater:checkForUpdates("stable")
 end)()

@@ -43,6 +43,31 @@ archive first so stale entries cannot survive. `run.bat` calls
 Do **not** copy `legacy/love/` over `engine/`: that overlay produces the
 upstream release layout, not the vendored source tree.
 
+## Offline build (branch `offline`)
+
+This branch removes every network path from the client. Nothing dials out at
+startup or during play.
+
+- **Transport block:** `engine/aqua/http.lua` refuses all requests
+  (`return nil, "network disabled (offline build)"`). Callers already treat a
+  nil result as failure, so any missed path fails closed.
+- **Removed subsystems:** updater (`gucci_updater.lua`, `sphere/update/`),
+  Discord RPC, online client/websocket (`sphere/online/`, `sea/difftables/`
+  sync, `sea/app/remotes/ClientRemote*`), account login/session, online
+  leaderboards, score submission, multiplayer/lobby/chat, osu!direct
+  (`sphere/persistence/OsudirectModel.lua`, `libchart/libchart/osudirect.lua`).
+- **Removed config:** `ConfigModel/online.lua`, `ConfigModel/urls.lua`,
+  `settings.miscellaneous.autoUpdate` / `discordPresence`.
+- **UI:** the multiplayer menu button, osu!direct buttons, chat overlay,
+  online options tab, sign-in group, online leaderboard panel and the
+  "Online Ranking"/online-user overlays are gone from both `engine/ui`
+  (Default UI) and `packages/osu_ui`.
+- **Unchanged:** local chart import, local scores and replays, osu! skin
+  mounting from a local osu! install, local pack/`pkg` loading, MIDI.
+
+The GPL-3.0 `sea/` server-side stack is still vendored (it is inert in the
+client); it is not part of the game loop.
+
 ## Provenance (short)
 
 - Baseline: release `0.3-alpha3`, `game.love` contents → `engine/`.

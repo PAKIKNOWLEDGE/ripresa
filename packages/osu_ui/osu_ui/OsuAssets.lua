@@ -193,7 +193,6 @@ end
 
 local custom_views = {
 	{ key = "MainMenuView", alias = "mainMenu" },
-	{ key = "LobbyListView", alias = "lobbyList" },
 	{ key = "SelectView", alias = "select" },
 	{ key = "GameplayView", alias = "gameplay" },
 	{ key = "ResultView", alias = "result" },

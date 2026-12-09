@@ -2,7 +2,6 @@ local Component = require("ui.Component")
 
 local CursorView = require("osu_ui.views.CursorView")
 local ParallaxBackground = require("osu_ui.ui.ParallaxBackground")
-local Chat = require("osu_ui.views.Chat")
 local Options = require("osu_ui.views.Options")
 local Tooltip = require("osu_ui.views.Tooltip")
 local Notification = require("osu_ui.views.NotificationView")
@@ -14,7 +13,6 @@ local OsuAssets = require("osu_ui.OsuAssets")
 local Localization = require("osu_ui.models.AssetModel.Localization")
 
 local MainMenu = require("osu_ui.views.MainMenu")
-local LobbyList = require("osu_ui.views.LobbyList")
 local Select = require("osu_ui.views.SelectView")
 local Gameplay = require("osu_ui.views.Gameplay")
 local Result = require("osu_ui.views.ResultView")
@@ -31,9 +29,6 @@ local flux = require("flux")
 local path_util = require("path_util")
 local math_util = require("math_util")
 local string_util = require("string_util")
-
-local thread = require("thread")
-local delay = require("delay")
 
 ---@alias osu.ui.SceneParams { game: sphere.GameController, ui: osu.ui.UserInterface }
 
@@ -89,7 +84,6 @@ function Scene:load()
 
 	self.defaultScreens = {
 		mainMenu = MainMenu({ z = 0.1 }),
-		--lobbyList = LobbyList({ z = 0.08, alpha = 0 }),
 		select = Select({ z = 0.09, alpha = 0 }),
 		gameplay = Gameplay({ z = 0.07, alpha = 0 }),
 		result = Result({ z = 0.08, alpha = 0 }),
@@ -137,10 +131,6 @@ function Scene:load()
 		alpha = 0,
 		z = 0.25,
 	}))
-	local chat = self:addChild("chat", Chat({
-		chatModel = self.ui.chatModel,
-		z = 0.2,
-	}))
 	local background = self:addChild("background", ParallaxBackground({
 		mode = "background_model",
 		backgroundModel = self.game.backgroundModel,
@@ -156,51 +146,15 @@ function Scene:load()
 	self.fpsDisplay = fps_display
 	self.cursor = cursor
 	self.options = options
-	self.chat = chat
 	self.background = background
 	self.popupContainer = popup_container
 
 	self.currentScreenId = ""
 	self.previousScreenId = ""
-	--self:preloadScreen("lobbyList")
 	self:transitInScreen("mainMenu")
 
 	self.viewport.alpha = 0
 	flux.to(self.viewport, 0.3, { alpha = 1 }):ease("cubicout")
-
-	if self.ui.isGucci then
-		self.ui.updater:notifyState(function(state)
-			if state == "downloading" then
-				self.popupContainer:add(self.localization.text.Update_Downloading, "purple")
-			elseif state == "restart" then
-				---@type osu.ui.MainMenuView
-				local main_menu = self.defaultScreens.mainMenu
-				main_menu:addRestartButton()
-				self.popupContainer:add(self.localization.text.CommonUpdater_RestartRequired, "green")
-				self.restartRequired = true
-			end
-		end)
-	end
-
-	local select_api = self.ui.selectApi
-
-	if #select_api:getOnlineLeaderboards() == 0 then
-		thread.coro(function()
-			delay.wait(function ()
-				if #select_api:getOnlineLeaderboards() ~= 0 then
-					return true
-				end
-			end)
-
-			delay.wait(function ()
-				if select_api:getOnlineUser() then
-					return true
-				end
-			end)
-
-			self.viewport:triggerEvent("event_onlineReady")
-		end)()
-	end
 end
 
 function Scene:reloadUI()
@@ -291,7 +245,6 @@ function Scene:hideOverlay(time, background_dim, on_complete)
 	background_dim = background_dim or 0.3
 	self:receive({ name = "loseFocus" })
 	self.options:fade(0)
-	self.chat:fade(0)
 	flux.to(self.cursor, time, { alpha = 0 }):ease("quadout"):oncomplete(function ()
 		if on_complete then
 			on_complete()

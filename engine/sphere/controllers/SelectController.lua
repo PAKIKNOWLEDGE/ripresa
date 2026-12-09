@@ -17,10 +17,7 @@ local SelectController = class()
 ---@param modifierSelectModel sphere.ModifierSelectModel
 ---@param noteSkinModel sphere.NoteSkinModel
 ---@param configModel sphere.ConfigModel
----@param multiplayerModel sphere.MultiplayerModel
----@param onlineModel sphere.OnlineModel
 ---@param cacheModel sphere.CacheModel
----@param osudirectModel sphere.OsudirectModel
 ---@param windowModel sphere.WindowModel
 ---@param replayBase sea.ReplayBase
 ---@param backgroundModel sphere.BackgroundModel
@@ -31,10 +28,7 @@ function SelectController:new(
 	modifierSelectModel,
 	noteSkinModel,
 	configModel,
-	multiplayerModel,
-	onlineModel,
 	cacheModel,
-	osudirectModel,
 	windowModel,
 	replayBase,
 	backgroundModel,
@@ -45,10 +39,7 @@ function SelectController:new(
 	self.modifierSelectModel = modifierSelectModel
 	self.noteSkinModel = noteSkinModel
 	self.configModel = configModel
-	self.multiplayerModel = multiplayerModel
-	self.onlineModel = onlineModel
 	self.cacheModel = cacheModel
-	self.osudirectModel = osudirectModel
 	self.windowModel = windowModel
 	self.replayBase = replayBase
 	self.backgroundModel = backgroundModel
@@ -119,34 +110,10 @@ function SelectController:update()
 		self:applyModifierMeta()
 	end
 
-	local osudirectModel = self.osudirectModel
-	if osudirectModel:isChanged() then
-		local backgroundUrl = osudirectModel:getBackgroundUrl()
-		local previewUrl = osudirectModel:getPreviewUrl()
-		self.backgroundModel:setBackgroundPath(backgroundUrl)
-		self.previewModel:setAudioPathPreview(previewUrl)
-	end
-
 	if self.modifierSelectModel:isChanged() then
-		self.multiplayerModel.client:updateReplayBase()
 		self:applyModifierMeta()
 	end
-
-	if #self.configModel.configs.online.token == 0 then
-		return
-	end
-
-	-- local time = love.timer.getTime()
-	-- if not self.startTime or time - self.startTime > 600 then
-	-- 	self:updateSession()
-	-- 	self.startTime = time
-	-- end
 end
-
-SelectController.updateSession = thread.coro(function(self)
-	self.onlineModel.authManager:updateSessionAsync()
-	self.configModel:write()
-end)
 
 function SelectController:openDirectory()
 	local chartview = self.selectModel.chartview
@@ -169,16 +136,6 @@ function SelectController:openDirectory()
 	end
 
 	love.system.openURL(tostring(dir_path))
-end
-
-function SelectController:openWebNotechart()
-	local chartview = self.selectModel.chartview
-	if not chartview then
-		return
-	end
-
-	local hash, index = chartview.hash, chartview.index
-	self.onlineModel.onlineNotechartManager:openWebNotechart(hash, index)
 end
 
 ---@param force boolean?

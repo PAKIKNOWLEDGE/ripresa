@@ -4,7 +4,6 @@ local GameView = require("ui.views.GameView")
 local SelectView = require("ui.views.SelectView")
 local ResultView = require("ui.views.ResultView")
 local GameplayView = require("ui.views.GameplayView")
-local MultiplayerView = require("ui.views.MultiplayerView")
 local EditorView = require("ui.views.EditorView")
 
 ---@class ui.UserInterface: sphere.IUserInterface
@@ -18,7 +17,6 @@ function UserInterface:new(game)
 	self.selectView = SelectView(game)
 	self.resultView = ResultView(game)
 	self.gameplayView = GameplayView(game)
-	self.multiplayerView = MultiplayerView(game)
 	self.editorView = EditorView(game)
 
 	self.configs = game.persistence.configModel.configs

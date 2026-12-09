@@ -58,13 +58,10 @@ function GameplayView:draw()
 	just.container()
 
 	local state = self.game.pauseModel.state
-	local multiplayerModel = self.game.multiplayerModel
-	local isPlaying = multiplayerModel.client:isInRoom() and multiplayerModel.client.is_playing
 	if
 		not love.window.hasFocus() and
 		state == "play" and
 		not self.game.rhythmModel.logicEngine.autoplay and
-		not isPlaying and
 		self.game.rhythmModel.inputManager.mode ~= "internal"
 	then
 		self.game.gameplayController:pause()
@@ -103,11 +100,6 @@ function GameplayView:update(dt)
 		end
 	end
 
-	local multiplayerModel = self.game.multiplayerModel
-	if multiplayerModel.client:isInRoom() and not multiplayerModel.client.is_playing then
-		self:quit()
-	end
-
 	self.sequenceView:update(dt)
 end
 
@@ -120,8 +112,6 @@ end
 function GameplayView:quit()
 	if self.game.gameplayController:hasResult() then
 		self:changeScreen("resultView")
-	elseif self.game.multiplayerModel.client:isInRoom() then
-		self:changeScreen("multiplayerView")
 	else
 		self:changeScreen("selectView")
 	end

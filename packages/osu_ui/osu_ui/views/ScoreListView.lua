@@ -40,7 +40,7 @@ function ScoreListView:load()
 	self.playerProfile = scene.ui.pkgs.playerProfile
 
 	local configs = self.selectApi:getConfigs()
-	self.localNickname = configs.online.user.name or configs.osu_ui.offlineNickname ---@type string
+	self.localNickname = configs.osu_ui.offlineNickname ---@type string
 
 	local stencil_x = 0
 	local stencil_y = 0

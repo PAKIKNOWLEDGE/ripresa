@@ -20,9 +20,6 @@ local GameplayController = class()
 ---@param configModel sphere.ConfigModel
 ---@param difficultyModel sphere.DifficultyModel
 ---@param replayModel sphere.ReplayModel
----@param multiplayerModel sphere.MultiplayerModel
----@param discordModel sphere.DiscordModel
----@param onlineModel sphere.OnlineModel
 ---@param resourceModel sphere.ResourceModel
 ---@param windowModel sphere.WindowModel
 ---@param speedModel sphere.SpeedModel
@@ -34,7 +31,6 @@ local GameplayController = class()
 ---@param offsetModel sphere.OffsetModel
 ---@param previewModel sphere.PreviewModel
 ---@param notificationModel sphere.NotificationModel
----@param seaClient sphere.SeaClient
 function GameplayController:new(
 	rhythmModel,
 	selectModel,
@@ -42,9 +38,6 @@ function GameplayController:new(
 	configModel,
 	difficultyModel,
 	replayModel,
-	multiplayerModel,
-	discordModel,
-	onlineModel,
 	resourceModel,
 	windowModel,
 	speedModel,
@@ -55,8 +48,7 @@ function GameplayController:new(
 	pauseModel,
 	offsetModel,
 	previewModel,
-	notificationModel,
-	seaClient
+	notificationModel
 )
 	self.rhythmModel = rhythmModel
 	self.selectModel = selectModel
@@ -64,9 +56,6 @@ function GameplayController:new(
 	self.configModel = configModel
 	self.difficultyModel = difficultyModel
 	self.replayModel = replayModel
-	self.multiplayerModel = multiplayerModel
-	self.discordModel = discordModel
-	self.onlineModel = onlineModel
 	self.resourceModel = resourceModel
 	self.windowModel = windowModel
 	self.speedModel = speedModel
@@ -78,7 +67,6 @@ function GameplayController:new(
 	self.offsetModel = offsetModel
 	self.previewModel = previewModel
 	self.notificationModel = notificationModel
-	self.seaClient = seaClient
 end
 
 function GameplayController:load()
@@ -176,8 +164,6 @@ function GameplayController:load()
 
 	self.windowModel:setVsyncOnSelect(false)
 
-	self.multiplayerModel.client:setPlaying(true)
-
 	self.previewModel:stop()
 end
 
@@ -232,7 +218,6 @@ end
 function GameplayController:unload()
 	self.loaded = false
 
-	self.discordModel:setPresence({})
 	self:skip()
 
 	if self:hasResult() then
@@ -246,8 +231,6 @@ function GameplayController:unload()
 	love.mouse.setVisible(true)
 
 	self.windowModel:setVsyncOnSelect(true)
-
-	self.multiplayerModel.client:setPlaying(false)
 end
 
 ---@param dt number
@@ -257,42 +240,8 @@ function GameplayController:update(dt)
 	self.rhythmModel:update()
 end
 
-function GameplayController:discordPlay()
-	local rhythmModel = self.rhythmModel
-	local computeContext = self.computeContext
-	local chartdiff = assert(computeContext.chartdiff)
-	local chartmeta = assert(computeContext.chartmeta)
-
-	local length = math.min(chartdiff.duration, 3600 * 24)
-
-	local timeEngine = rhythmModel.timeEngine
-	self.discordModel:setPresence({
-		state = "Playing",
-		details = ("%s - %s [%s]"):format(chartmeta.artist, chartmeta.title, chartmeta.name),
-		endTimestamp = math.floor(os.time() + (length - timeEngine.currentTime) / timeEngine.baseTimeRate),
-	})
-end
-
-function GameplayController:discordPause()
-	local chartmeta = assert(self.computeContext.chartmeta)
-	self.discordModel:setPresence({
-		state = "Playing (paused)",
-		details = ("%s - %s [%s]"):format(chartmeta.artist, chartmeta.title, chartmeta.name),
-	})
-end
-
 ---@param state string
 function GameplayController:changePlayState(state)
-	if self.multiplayerModel.client:isInRoom() then
-		return
-	end
-
-	if state == "play" then
-		self:discordPlay()
-	elseif state == "pause" then
-		self:discordPause()
-	end
-
 	self.pauseModel:changePlayState(state)
 end
 
@@ -323,12 +272,10 @@ end
 
 function GameplayController:pause()
 	self.pauseModel:pause()
-	self:discordPause()
 end
 
 function GameplayController:play()
 	self.pauseModel:play()
-	self:discordPlay()
 end
 
 ---@param x number
@@ -353,10 +300,8 @@ end
 function GameplayController:saveScore()
 	local rhythmModel = self.rhythmModel
 	local pauseCounter = rhythmModel.pauseCounter
-	local scoreEngine = rhythmModel.scoreEngine
 	local replayBase = self.replayBase
 	local computeContext = self.computeContext
-	local config = self.configModel.configs.settings
 
 	local chartmeta = assert(computeContext.chartmeta)
 	local created_at = os.time()
@@ -369,7 +314,6 @@ function GameplayController:saveScore()
 	)
 
 	local chartdiff = assert(computeContext.chartdiff)
-	local chartdiff_copy = setmetatable(table_util.deepcopy(chartdiff), getmetatable(chartdiff))
 
 	chartdiff = self.cacheModel.chartsRepo:createUpdateChartdiff(chartdiff, created_at)
 
@@ -388,7 +332,6 @@ function GameplayController:saveScore()
 	chartplay.created_at = created_at
 
 	assert(valid.format(chartplay:validate()))
-	local chartplay_copy = setmetatable(table_util.deepcopy(chartplay), Chartplay)
 
 	chartplay.user_id = 1
 	chartplay.compute_state = "valid"
@@ -397,36 +340,6 @@ function GameplayController:saveScore()
 
 	local _chartplay = self.cacheModel.chartsRepo:createChartplay(chartplay)
 	self.computeContext.chartplay = _chartplay
-
-	local function submit()
-		if not self.seaClient.connected then
-			return
-		end
-
-		local base = scoreEngine.scores.base
-		if base.hitCount / base.notesCount < 0.5 then
-			print("not submitted")
-			return
-		end
-
-		print("submit")
-		local ok, err = self.seaClient.remote.submission:submitChartplay(chartplay_copy, chartdiff_copy)
-		print("got", ok, err)
-		if ok then
-			print(require("stbl").encode(ok))
-		else
-			print("dumping events")
-			local data = require("string.buffer").encode(self.rhythmModel.scoreEngine.events)
-			love.filesystem.write("events.bin", data)
-		end
-	end
-
-	coroutine.wrap(function()
-		local ok, err = xpcall(submit, debug.traceback)
-		if not ok then
-			print("submit error", err)
-		end
-	end)()
 
 	local config = self.configModel.configs.select
 	config.select_chartplay_id = config.chartplay_id

@@ -393,47 +393,6 @@ function View:load()
 		DynamicLabel.update(third_row)
 	end
 
-	local ranking_options = {
-		["local"] = text.SongSelection_Rank_Local,
-		online = text.SongSelection_Rank_Top,
-	}
-	local score_sources = self.selectApi:getScoreSources()
-	top:addChild("scoreSource", Combo({
-		x = 8, y = 118,
-		width = 307,
-		height = 29,
-		font = fonts:loadFont("Regular", 17),
-		borderColor = { 0.08, 0.51, 0.7, 1 },
-		hoverColor = { 0.08, 0.51, 0.7, 1 },
-		items = score_sources,
-		z = 0.9,
-		getValue = function ()
-			return self.selectApi:getScoreSource()
-		end,
-		setValue = function (index)
-			self.selectApi:setScoreSource(index)
-		end,
-		format = function (value)
-			return ranking_options[value] or ""
-		end
-	}))
-
-	top:addChild("chartWebPage", Image({
-		x = 330, y = 117,
-		image = assets:loadImage("rank-forum"),
-		z = 0.5,
-		mouseClick = function(this)
-			if this.mouseOver then
-				if self.selectApi:notechartExists() then
-					--self.selectApi:openWebNotechart()
-					--scene.notification:show("Opening the link. Check your browser.")
-				end
-				return true
-			end
-			return false
-		end
-	}))
-
 	local sort_group_format = {
 		charts = text.SongSelection_NoGrouping,
 		locations = text.SongSelection_ByGames,

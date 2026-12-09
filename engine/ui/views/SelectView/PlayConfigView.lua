@@ -29,7 +29,6 @@ return ModalImView(function(self, quit)
 	local replay_base = game.configModel.configs.settings.replay_base
 
 	if quit then
-		game.multiplayerModel.client:updateReplayBase()
 		return true
 	end
 

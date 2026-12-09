@@ -13,14 +13,12 @@ local ResultController = class()
 ---@param selectModel sphere.SelectModel
 ---@param replayModel sphere.ReplayModel
 ---@param rhythmModel sphere.RhythmModel
----@param onlineModel sphere.OnlineModel
 ---@param configModel sphere.ConfigModel
 ---@param computeContext sea.ComputeContext
 function ResultController:new(
 	selectModel,
 	replayModel,
 	rhythmModel,
-	onlineModel,
 	configModel,
 	computeContext,
 	replayBase
@@ -28,7 +26,6 @@ function ResultController:new(
 	self.selectModel = selectModel
 	self.replayModel = replayModel
 	self.rhythmModel = rhythmModel
-	self.onlineModel = onlineModel
 	self.configModel = configModel
 	self.computeContext = computeContext
 	self.replayBase = replayBase
@@ -59,10 +56,7 @@ local readAsync = thread.async(function(...) return love.filesystem.read(...) en
 function ResultController:getReplayDataAsync(chartplay)
 	---@type string?
 	local content
-	if chartplay.user_name then
-		local remote = self.onlineModel.authManager.sea_client.remote
-		content = remote.submission:getReplayFile(chartplay.replay_hash)
-	elseif chartplay.replay_hash then
+	if chartplay.replay_hash then
 		content = readAsync(self.replayModel.path .. "/" .. chartplay.replay_hash)
 	end
 
