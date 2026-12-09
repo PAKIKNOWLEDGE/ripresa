@@ -8,6 +8,7 @@ local WindowModel = class()
 
 function WindowModel:new()
 	self.cursor = Cursor()
+	self.appliedWindow = nil
 end
 
 WindowModel.baseVsync = 1
@@ -35,6 +36,7 @@ function WindowModel:load(graphics)
 	if not love.window.isOpen() then
 		love.window.setMode(width, height, mode.flags)
 	end
+	self.appliedWindow = { width = mode.window.width, height = mode.window.height }
 
 	self:setIcon()
 	love.window.setTitle("Ripresa")
@@ -65,6 +67,19 @@ function WindowModel:update()
 		self.cursor:setCursor(self.cursor_name)
 	end
 
+	if not self.fullscreen then
+		local applied = self.appliedWindow
+		if applied and (applied.width ~= self.mode.window.width or applied.height ~= self.mode.window.height) then
+			local newflags = {}
+			for k, v in pairs(flags) do
+				newflags[k] = v
+			end
+			newflags.fullscreen = false
+			love.window.updateMode(self.mode.window.width, self.mode.window.height, newflags)
+			self.appliedWindow = { width = self.mode.window.width, height = self.mode.window.height }
+		end
+	end
+
 	loop.fpslimit = graphics.fps
 	loop.unlimited_fps = graphics.unlimited_fps
 	loop.asynckey = graphics.asynckey
@@ -73,12 +88,7 @@ end
 
 ---@param event table
 function WindowModel:receive(event)
-	if event.name == "keypressed" and event[1] == "f10" then
-		local mode = self.mode
-		local flags = mode.flags
-		local width, height = getDimensions(mode)
-		love.window.updateMode(width, height, flags)
-	elseif event.name == "keypressed" and event[1] == "f11" then
+	if event.name == "keypressed" and event[1] == "f11" then
 		local mode = self.mode
 		self.fullscreen = not self.fullscreen
 		mode.flags.fullscreen = self.fullscreen
@@ -89,26 +99,13 @@ end
 ---@param fullscreen boolean
 ---@param fullscreentype string
 function WindowModel:setFullscreen(fullscreen, fullscreentype)
-	local mode = self.mode
-	if fullscreentype == "desktop" then
-		-- SDL_WINDOW_FULLSCREEN_DESKTOP: no display mode switch, no GL context
-		-- recreation, and SDL restores the previous window size on exit.
-		love.window.setFullscreen(fullscreen, "desktop")
-		return
+	-- Never use updateMode here: it recreates the GL context and invalidates
+	-- the UI's canvases, which crashes the next frame. SDL's setFullscreen
+	-- keeps the context alive and restores the windowed size on exit.
+	local ok, err = pcall(love.window.setFullscreen, fullscreen, fullscreentype)
+	if not ok then
+		print("setFullscreen failed: " .. tostring(err))
 	end
-	local width, height
-	if fullscreen then
-		width, height = love.window.getDesktopDimensions(mode.flags.display)
-	else
-		width, height = mode.window.width, mode.window.height
-	end
-	local flags = {}
-	for k, v in pairs(mode.flags) do
-		flags[k] = v
-	end
-	flags.fullscreen = fullscreen
-	flags.fullscreentype = fullscreentype
-	love.window.updateMode(width, height, flags)
 end
 
 local icon_path = "resources/icon.png"

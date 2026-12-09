@@ -9,4 +9,5 @@ if not exist "%~dp0dist\bin\win64\love.exe" (
 )
 cd /d "%~dp0dist"
 set SDL_IME_SHOW_UI=1
+set SDL_WINDOWS_DPI_AWARENESS=permonitorv2
 start "" /high "bin\win64\love.exe" .

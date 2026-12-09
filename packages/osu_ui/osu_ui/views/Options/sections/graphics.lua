@@ -127,11 +127,7 @@ return function(section)
 			end,
 			setValue = function(index)
 				local mode = modes[index]
-				local prev_canvas = love.graphics.getCanvas()
-				love.graphics.setCanvas()
 				g.mode.window = mode
-				love.window.setMode(mode.width, mode.height, flags)
-				love.graphics.setCanvas(prev_canvas)
 			end,
 			format = function(v)
 				return v.width .. "x" .. v.height
