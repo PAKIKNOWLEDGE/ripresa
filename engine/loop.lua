@@ -237,17 +237,18 @@ function Loop:run()
 
 		if frametime_log then
 			frame_start_time = frame_start_time + 1
-			-- measure how much the GC step itself costs this frame
-			local t0 = love.timer.getTime()
-			collectgarbage("step")
-			local gc_step_ms = (love.timer.getTime() - t0) * 1000
+			-- Keep the probe passive: only read the GC counter (stepping the GC
+			-- here would change the very thing being measured) and flush in
+			-- batches so per-frame disk I/O cannot hide or cause stalls.
 			local gc_kbytes = math.floor(collectgarbage("count"))
-			frametime_log:write(("%.6f %.6f %d %.6f %.6f %.6f %d %.3f\n"):format(
+			frametime_log:write(("%.6f %.6f %d %.6f %.6f %.6f %d 0\n"):format(
 				time, last_frame_dt,
 				math.max(0, (fpsLimitTime or 0) - frameEndTime or 0) * 1e6,
 				Loop.timings.event, Loop.timings.update, Loop.timings.draw,
-				gc_kbytes, gc_step_ms))
-			frametime_log:flush()
+				gc_kbytes))
+			if frame_start_time % 30 == 0 then
+				frametime_log:flush()
+			end
 		end
 	end
 end
