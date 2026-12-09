@@ -200,20 +200,8 @@ function Loop:run()
 		Loop.timings.draw = timingsSleep - timingsDraw
 
 		if Loop.fpslimit > 0 and not Loop.unlimited_fps then
-			-- Phase-grid limiter: never submit at a random instant. The next
-			-- frame's wake-up is the first grid slot (fps steps per second)
-			-- that starts after the frame actually finished. When a frame
-			-- overruns its slot, this re-anchors to the *next* slot instead
-			-- of submitting immediately, so one late frame cannot turn the
-			-- submission phase random and cause repeated missed composition
-			-- periods (measured: 100% of >12ms spikes followed a zero-sleep
-			-- frame with the old max()-based limiter).
-			local next_slot = math.max(
-				fpsLimitTime + 1 / Loop.fpslimit,
-				math.ceil(frameEndTime * Loop.fpslimit) / Loop.fpslimit
-			)
-			fpsLimitTime = next_slot
-			sleep(next_slot - frameEndTime)
+			fpsLimitTime = math.max(fpsLimitTime + 1 / Loop.fpslimit, frameEndTime)
+			sleep(fpsLimitTime - frameEndTime)
 		end
 
 		if frametime_log then
