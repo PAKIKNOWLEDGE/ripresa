@@ -24,3 +24,8 @@ Repository conventions for automated agents working in this checkout.
 7. Verify Lua edits with a parser plus a `require` audit; there is no unit-test
    runner wired into this build. `unzip -t` the repacked archives when the
    engine/UI tree changes.
+8. Frame-scheduling changes (loop.lua timing, present/flush ordering, vsync or
+   fps-limit logic) must be validated with the `frametime` probe on the owner's
+   machine BEFORE landing as a default: document the measured dt distribution
+   and spike count for before/after in the commit. Document-semantics reasoning
+   alone has already produced one regression (compositorSync, 144fps→72fps).
