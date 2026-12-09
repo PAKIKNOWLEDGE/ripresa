@@ -8,11 +8,13 @@ Repository conventions for automated agents working in this checkout.
 1. `docs/UPSTREAM.md` explains provenance; `THIRD_PARTY.md` covers licensing.
 2. `engine/` is the only build source (`game.love` contents). `legacy/` is frozen
    history — never copy `legacy/love/` over `engine/`.
-3. `dist/` is gitignored runtime. Rebuild with `tools\repack-game.bat` and
-   `tools\repack-osu-ui.bat`; both scripts delete the target archive first.
+3. The repository is source-only. Build the playable game with
+   `tools\build-play.bat` into a play directory **outside** the repo (default
+   `<repo>\..\ripresa-play`); never commit runtime data. Archives are deleted
+   before repacking so stale entries cannot survive.
 4. `main` is the pristine 0.3-alpha3 baseline (tag `baseline-0.3-alpha3`).
    Feature work goes on `offline` (or a branch off it). Never rebase `main`.
-5. Do not launch the game (`run.bat`, `dist\bin\win64\lovec.exe`) without
+5. Do not launch the game (`<play dir>\Ripresa.exe`, `lovec.exe`) without
    explicit permission from the owner.
 6. Keep the client offline: no network calls, no telemetry, no updater. If a
    change needs data, make it local-only.

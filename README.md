@@ -18,31 +18,40 @@ release (`0.3-alpha3`) so it can be built and modified again.
 | `engine/` | Exact release `game.love` source. **The only build source.** |
 | `packages/osu_ui/` | osu!-style UI package (MIT, © Thetan) |
 | `packages/optional/` | Optional plugins: MinaCalc, PlayerProfile, ManipFactor |
-| `tools/` | `repack-game.bat`, `repack-osu-ui.bat` |
+| `tools/` | `build-play.bat` — assembles the playable directory |
 | `docs/UPSTREAM.md` | Provenance, release hashes, reproduction gap |
 | `docs/DEBUG.md` | Runtime debug marker files and diagnostic invocations |
 | `THIRD_PARTY.md` | Licensing: GPL/MIT/OFL/CC, BASS, distribution obligations |
 | `AGENTS.md` | Rules for automated agents in this checkout |
-| `legacy/` | Frozen upstream launcher / build toolchain. Not used by the build. |
-| `dist/` | Runtime directory (gitignored, assembled from the release build) |
-| `assets/`, `userdata/` | Launcher assets and default user data |
+| `legacy/` | Frozen upstream launcher / build toolchain and launcher art. Not used by the build. |
+| `userdata-template/` | Default user data copied into a fresh play directory |
 
 ## Build & run
 
-`dist/` is the runtime directory. It is not committed. Recreate it from the
-release archive (see `docs/UPSTREAM.md`) so `bin/`, `conf.lua`,
-`gucci!mania.exe`, `game-win64.bat` and `userdata/` exist, then:
+The repository is **source only**. The playable game is assembled into a
+separate directory outside the repo, so runtime data (charts, scores, skins)
+can never dirty git:
 
 ```bat
-tools\repack-game.bat
-tools\repack-osu-ui.bat
-run.bat
+tools\build-play.bat
 ```
 
-`repack-game.bat` zips `engine/` into `dist\game.love`; it deletes the previous
-archive first so stale entries cannot survive. `run.bat` calls
-`dist\game-win64.bat`, which launches `bin\win64\lovec.exe` in `dist\`;
-`dist\conf.lua` mounts `game.love` at the virtual root.
+Defaults (override with env vars `RIPERSA_PLAY` / `RIPERSA_RUNTIME` or a
+positional argument):
+
+- play dir: `<repo>\..\ripresa-play`
+- runtime: `<repo>\..\gucci-src\reference\0.3-alpha3\extracted\build` (the
+  upstream release build, which provides `bin/` and `conf.lua`; it cannot be
+  regenerated from this repository)
+
+The script deletes the previous play directory, copies the LÖVE runtime and
+the `userdata-template/`, packs `engine/` → `game.love` and
+`packages/osu_ui/` → `userdata\pkg\osuUI.zip` (archives are deleted first so
+stale entries cannot survive), and copies `launcher\Ripresa.exe`.
+
+Start the game with `<play dir>\Ripresa.exe`; add `--console` for a console
+window with logs. Chart imports, scores and skins live in
+`<play dir>\userdata\` — never inside the repository.
 
 Do **not** copy `legacy/love/` over `engine/`: that overlay produces the
 upstream release layout, not the vendored source tree.

@@ -1,7 +1,10 @@
+# build outputs
 dist/
 runtime/
 node_modules/
 brand/node_modules/
+launcher/obj/
+launcher/Ripresa.exe
 *.love
 *.zip
 *.bak
