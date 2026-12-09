@@ -58,3 +58,29 @@ Config vsync=1 fps=0 with new gc columns, 4568 frames. Owner aborted at ~20s
 Priority: (A) move notechart construction off the main thread or time-slice
 it — fixes the multi-second freezes owners actually feel; (B) steady-state
 0.49% random-phase spikes remain the open frame-scheduling problem.
+
+## Fix (a7366d6): vblank-aligned present pacing — accepted
+
+Root cause of the remaining "wrong feel" under Vulkan: frames were produced in
+pairs (≈12.9 ms then ≈1 ms) whose sum equaled two display periods. The average
+rate matched 144 Hz, so no "spike" was visible in the old metrics, but the
+interval between a frame's submission and its display swung by a full frame,
+and two frames reached the compositor almost simultaneously.
+
+Fix: anchor every frame to `frame_start + 1/refresh` (refresh read from
+`love.window.getMode().refreshrate`), sleeping the remainder and busy-waiting a
+0.8 ms tail. Active only when vsync is on.
+
+| Metric (Vulkan 12, borderless, vsync=1) | before | after |
+|---|---|---|
+| dt median | 6.46 ms (155 fps) | 6.96 ms (139 fps) |
+| frames < 3 ms | 24.5 % | **0.08 %** |
+| frames > 12 ms | 13.9 % | **0.10 %** |
+| p95 / p99 | 12.74 / 13.67 ms | **7.87 / 8.10 ms** |
+| "fast+slow" frame pairs | 2891 | **0** |
+
+Owner verdict: "osu!lazer-level smoothness."
+
+Remaining known issue in the same sessions: the notechart load freeze
+(max frame time ≈1.0–2.0 s) at gameplay entry is still present and unrelated to
+presentation pacing.
