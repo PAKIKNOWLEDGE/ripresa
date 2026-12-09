@@ -210,5 +210,15 @@
    "kind": "zip-flat",
    "note": "Complete win64 runtime: LOVE 12 (Vulkan) plus the game's native libraries (BASS, FFmpeg, sqlite...). Unmodified third-party binaries, redistributed the same way upstream does, for non-commercial use."
   }
+ },
+ "provenance": {
+  "love12_build": "love2d/love commit 7fb190f7767f4fd555620b261da3357ea7be104b (Vulkan backend), win64 CI build of 2026-12-05",
+  "love12_subset_asset": {
+   "name": "love12-win64.zip",
+   "url": "https://github.com/PAKIKNOWLEDGE/ripresa/releases/download/runtime-love12/love12-win64.zip",
+   "sha256": "8786169a70ea5b45b6d7732e40ef4b9d59febb7f22f9d931986a46fe67f02c95",
+   "note": "The L\u00d6VE 12 files alone (13 files). Kept so the runtime can be rebuilt or bumped later without depending on GitHub Actions artifact retention."
+  },
+  "game_natives": "bass*.dll, av*.dll, sqlite3.dll, libiconv-2.dll, minacalc.dll, video.dll, ... come from the upstream gucci-mania 0.3-alpha3 build.zip, unmodified."
  }
 }

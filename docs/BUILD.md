@@ -60,6 +60,20 @@ The script refuses to assemble anything if a single file fails its hash, then:
 
 Play dir default: `%RIPERSA_PLAY%` or `<repo>\..\ripresa-play`.
 
+## Provenance of the runtime asset
+
+The release `runtime-love12` hosts two archives:
+
+| Asset | Contents | Use |
+|---|---|---|
+| `ripresa-runtime-win64.zip` (65.9 MB) | LÖVE 12 + the game's native libraries | what `fetch-runtime.py` downloads |
+| `love12-win64.zip` (6.4 MB) | the 13 LÖVE 12 files alone | rebuild or bump the runtime without touching the CI artifact again |
+
+The LÖVE 12 binaries come from `love2d/love` commit
+`7fb190f7767f4fd555620b261da3357ea7be104b` (Vulkan backend). GitHub Actions
+artifacts expire after ~90 days; these two assets do not, and `runtime.json`
+pins both by sha256.
+
 ## Portable release
 
 ```bat
