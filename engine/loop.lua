@@ -216,10 +216,26 @@ function Loop:run()
 		-- then let the next frame reach the display almost immediately, which
 		-- shows up as uneven 12.9ms/1ms output pairs even though the average
 		-- rate matches the refresh rate. Anchoring each frame to
-		-- frame_start + period removes that bunching. Only active when vsync
-		-- unlimited_fps is off (that setting still means uncapped output).
-		if Loop.presentPacing and not Loop.unlimited_fps and Loop.refreshRate > 0 then
-			local target = time + 1 / Loop.refreshRate
+		-- frame_start + period removes that bunching. unlimited_fps is the
+		-- opt-out (it means uncapped output).
+		--
+		-- The refresh rate is queried until it is known: at module load the
+		-- window may not exist yet, and some drivers report no refresh rate
+		-- for borderless windows. The configured fps limit is the fallback.
+		if Loop.refreshRate <= 0 and love.window and love.window.getMode then
+			local ok, _, _, flags = pcall(love.window.getMode)
+			if ok and flags and flags.refreshrate and flags.refreshrate > 0 then
+				Loop.refreshRate = flags.refreshrate
+			end
+		end
+		local pace_rate = Loop.refreshRate > 0 and Loop.refreshRate or Loop.fpslimit
+		if pace_rate > 0 and not Loop.paceRateReported then
+			Loop.paceRateReported = true
+			print(("present pacing: %.2f Hz (refresh %s, fps limit %s)"):format(
+				pace_rate, tostring(Loop.refreshRate), tostring(Loop.fpslimit)))
+		end
+		if Loop.presentPacing and not Loop.unlimited_fps and pace_rate > 0 then
+			local target = time + 1 / pace_rate
 			local remaining = target - love.timer.getTime()
 			if remaining > 0 then
 				local busy = math.min(remaining, 0.0008)
