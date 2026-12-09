@@ -36,3 +36,25 @@ Target redefined by owner: **match osu!lazer
 smoothness**. That means spike rate well below 0.3%, ideally zero perceptible
 hitches: the lazer reference is ~5-15ms audio latency with no visible frame
 time outliers.
+
+## Session "gc-probe" (2026-12-09): GC hypothesis disproven, chart-load freeze confirmed
+
+Config vsync=1 fps=0 with new gc columns, 4568 frames. Owner aborted at ~20s
+("unplayable").
+
+- LuaJIT GC exonerated: gc step median 0.005ms, max 0.35ms, zero frames >1ms.
+  Spike frames' gc_step is indistinguishable from normal frames.
+- The 1s periodic component did not reproduce (0/21 spike pairs in the 120-160
+  frame band) — the earlier clustering in the 22577-frame session was
+  environmental, not code.
+- Real culprit of "unplayable at chart start": synchronous notechart build on
+  the main thread. Measured freezes: dt=1359ms (t=8.0s) and dt=591ms
+  (t=9.374s, event phase 589.6ms) while GC heap jumped +8.8MB in one frame.
+  During freezes draw/update stay at 1-6ms — the cost is inside the
+  event/update pipeline (chart object construction), not rendering or GC.
+- Steady-state (post-load) spike rate this session: 0.49% (22 frames), all in
+  the 12-100ms band, vsync=1 fps=0.
+
+Priority: (A) move notechart construction off the main thread or time-slice
+it — fixes the multi-second freezes owners actually feel; (B) steady-state
+0.49% random-phase spikes remain the open frame-scheduling problem.
