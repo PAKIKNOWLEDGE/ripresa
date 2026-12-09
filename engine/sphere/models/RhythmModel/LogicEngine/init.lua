@@ -8,7 +8,7 @@ local LogicEngine = class()
 
 LogicEngine.inputOffset = 0
 LogicEngine.singleHandler = false
-LogicEngine.check1024 = true
+LogicEngine.check1024 = love.filesystem.getInfo("userdata/check1024", "file") ~= nil
 
 ---@param timeEngine sphere.TimeEngine
 ---@param scoreEngine sphere.ScoreEngine
