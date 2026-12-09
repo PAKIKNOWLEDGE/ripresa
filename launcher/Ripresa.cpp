@@ -80,7 +80,20 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         return -1;
     }
 
-    std::wstring cmd = quote(target) + L" .";
+    // LÖVE 12 (SDL3) takes the .love directly; the old layout used conf.lua
+    // to mount game.love at the virtual root. Pass the file when present.
+    std::wstring game = dir + L"\\game.love";
+    std::wstring arg = L".";
+    if (GetFileAttributesW(game.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        arg = L"game.love";
+    }
+    // LÖVE 12 ships SDL3; use its Vulkan renderer (flip-model presentation).
+    std::wstring sdl3 = dir + L"\\bin\\win64\\SDL3.dll";
+    std::wstring renderers;
+    if (GetFileAttributesW(sdl3.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        renderers = L" --renderers vulkan";
+    }
+    std::wstring cmd = quote(target) + renderers + L" " + arg;
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));

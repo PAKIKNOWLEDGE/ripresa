@@ -33,6 +33,23 @@ local VideoExporterModal = require("osu_ui.views.VideoExporter.Modal")
 ---@operator call: osu.ui.SelectViewContainer
 local View = Screen + {}
 
+--- SDL3 stops text input when the window loses focus, so re-arm it when the
+--- window comes back (otherwise type-to-search dies after any alt-tab).
+function View:enableSearchTextInput()
+	local r = self.textInputRect
+	if r then
+		love.keyboard.setTextInput(true, r[1], r[2], r[3], r[4])
+	else
+		love.keyboard.setTextInput(true)
+	end
+end
+
+function View:focus(event)
+	if event[1] then
+		self:enableSearchTextInput()
+	end
+end
+
 function View:textInput(event)
 	self.search = self.search .. event[1]
 	self:searchUpdated()
@@ -821,7 +838,8 @@ function View:load()
 	t:apply(viewport.innerTransform)
 	local sx, sy = t:transformPoint(width - 349, 82)
 	local sw, sh = t:transformPoint(width, 117)
-	love.keyboard.setTextInput(true, sx, sy, sw - sx, sh - sy)
+	self.textInputRect = { sx, sy, sw - sx, sh - sy }
+	self:enableSearchTextInput()
 
 	local chart_tree = center:addChild("tree", ChartTree({
 		startChart = function()

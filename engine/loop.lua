@@ -217,8 +217,8 @@ function Loop:run()
 		-- shows up as uneven 12.9ms/1ms output pairs even though the average
 		-- rate matches the refresh rate. Anchoring each frame to
 		-- frame_start + period removes that bunching. Only active when vsync
-		-- is on (vsync=0 means the user asked for uncapped output).
-		if Loop.presentPacing and Loop.vsync ~= 0 and Loop.refreshRate > 0 then
+		-- unlimited_fps is off (that setting still means uncapped output).
+		if Loop.presentPacing and not Loop.unlimited_fps and Loop.refreshRate > 0 then
 			local target = time + 1 / Loop.refreshRate
 			local remaining = target - love.timer.getTime()
 			if remaining > 0 then

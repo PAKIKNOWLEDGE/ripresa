@@ -67,6 +67,12 @@ if love.filesystem.getInfo("typecheck", "file") then
 end
 
 deco.replace_loader()
+-- LÖVE 12 prints deprecation notices to the window; keep them out of the
+-- way (the calls still work). Guarded: LÖVE 11.5 has no such function.
+if love.setDeprecationOutput then
+	pcall(love.setDeprecationOutput, false)
+end
+
 
 local ffi = require("ffi")
 

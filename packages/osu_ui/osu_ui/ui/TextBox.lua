@@ -90,6 +90,12 @@ function TextBox:updateTextInput()
 	love.keyboard.setTextInput(true, x, y, w, h)
 end
 
+function TextBox:focus(event)
+	if event[1] and self.focus then
+		self:updateTextInput()
+	end
+end
+
 function TextBox:mouseClick(event)
 	if event.key ~= 1 or not self.mouseOver then
 		if self.focus then
