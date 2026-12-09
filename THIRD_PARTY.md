@@ -23,6 +23,10 @@ The root `LICENSE` is GPL-3.0, byte-identical to `Nimue-lua/gucci-mania/LICENSE`
 |---|---|
 | `engine/resources/fonts/NotoSansCJK-Regular.ttc`, `NotoSansMono-Regular.ttf` | OFL 1.1 — `engine/resources/fonts/LICENSE_OFL.txt` |
 | `packages/osu_ui/osu_ui/assets/ui_font/FontAwesome/` | OFL (icons) + MIT (code), FontAwesome 4 — `.../FontAwesome/LICENSE` |
+| `packages/osu_ui/osu_ui/assets/ui_font/Quicksand/` | OFL 1.1 — `.../Quicksand/OFL.txt` |
+| `packages/osu_ui/osu_ui/assets/ui_font/SpaceMono/` | OFL 1.1 — `.../SpaceMono/OFL.txt` |
+| `packages/osu_ui/osu_ui/assets/ui_font/NotoSansJP/` | OFL 1.1 (Noto Sans JP); the licence text lives once at `engine/resources/fonts/LICENSE_OFL.txt` |
+| `packages/osu_ui/osu_ui/assets/ui_font/Aller/` | Dalton Maag Free Licence — `.../Aller/Aller Font License.txt`. **Inherited caveat:** that licence permits redistribution only as the original zip, while the package ships the unpacked `.ttf` files exactly as upstream `osu_ui` does. Nothing was added or modified here; replacing Aller with an OFL face is tracked in the README roadmap. |
 | `packages/osu_ui/osu_ui/assets/CREDITS.txt` menu-tab icons | OFL, `menu-{X]-tab.png` |
 
 ## Audio and image assets in `osu_ui` (CC)

@@ -134,6 +134,9 @@ Nothing here is designed yet. The list records intent, not a plan.
   scaling is not handled.
 - **Remaining brand assets** — menu art and icons still carry the old name; code identifiers are
   intentionally left alone.
+- **Aller replacement** — the osu_ui package ships Dalton Maag's Aller, whose free licence only
+  allows redistribution as the original zip. Swapping it for an OFL face removes the inherited
+  caveat; the visual change is the reason it has not been done yet.
 - **Upstream picks** — the engine's upstream is unmaintained, but fixes from
   `Nimue-lua/soundsphere` and `semyon422/rizu` that still apply to this tree are worth
   re-evaluating now and then.

@@ -118,6 +118,8 @@ tools\build-play.bat
   `docs/FRAME-TIME-EXPERIMENTS.md`。
 - **跨显示器的 DPI 缩放** — 窗口尺寸假设只有一个缩放系数；多显示器不同缩放的场景还没处理。
 - **剩余品牌资产** — 菜单美术与图标仍是旧名；代码标识符有意不动。
+- **替换 Aller 字体** — osu_ui 包内置 Dalton Maag 的 Aller，其免费授权只允许以原始 zip 的形式再分发。
+  换成 OFL 字体可以消除这个继承来的瑕疵，迟迟未做是因为字形会变。
 - **跟进上游** — 引擎上游已停更，但 `Nimue-lua/soundsphere` 与 `semyon422/rizu` 里仍适用的修复
   值得定期回看。
 
