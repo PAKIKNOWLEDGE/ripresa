@@ -92,10 +92,14 @@ function GameplayController:load()
 	local judgement = configModel.configs.select.judgements
 
 	local data = assert(love.filesystem.read(chartview.location_path))
+	local loadprof = love.filesystem.getInfo("loadprof", "file") and love.timer.getTime
+	local t_read = loadprof and loadprof() or 0
 	local chart_chartmeta = assert(computeContext:fromFileData(chartview.chartfile_name, data, chartview.index))
 	local chart, chartmeta = chart_chartmeta.chart, chart_chartmeta.chartmeta
+	local t_decode = loadprof and loadprof() or 0
 	computeContext:applyModifierReorder(replayBase)
 	local chartdiff, state, diffcalc_context = computeContext:computeBase(replayBase)
+	local t_compute = loadprof and loadprof() or 0
 
 	computeContext:applyTempo(config.gameplay.tempoFactor, config.gameplay.primaryTempo)
 	if config.gameplay.autoKeySound then
@@ -133,8 +137,13 @@ function GameplayController:load()
 
 	rhythmModel.timeEngine:sync(love.timer.getTime())
 	rhythmModel:loadAllEngines()
+	local t_engines = loadprof and loadprof() or 0
 	replayModel:load()
 	pauseModel:load()
+	if loadprof then
+		print(("loadprof: decode=%.0fms compute=%.0fms engines=%.0fms"):format(
+			t_decode - t_read, t_compute - t_decode, t_engines - t_compute))
+	end
 
 	local timings = assert(replayBase.timings or chartmeta.timings)
 	self.rhythmModel.scoreEngine:createByTimings(timings, replayBase.subtimings, true)
