@@ -178,17 +178,48 @@ function GameController:unload()
 end
 
 ---@param dt number
+-- Slow-update attribution: only active when the "frametime" probe marker
+-- exists. Any single model update that takes 20ms or more is written to
+-- slowupdate.log so a stall can be pinned to one model without guessing.
+local slow_update_log
+local function update_slow_log(line)
+	if not slow_update_log then
+		slow_update_log = io.open("slowupdate.log", "a")
+	end
+	if slow_update_log then
+		slow_update_log:write(line .. "\n")
+		slow_update_log:flush()
+	end
+end
+
 function GameController:update(dt)
-	self.app:update()
+	local profile = love.filesystem.getInfo("frametime", "file")
+	local slow
+	local function step(name, f)
+		if not profile then
+			f()
+			return
+		end
+		local t0 = love.timer.getTime()
+		f()
+		local ms = (love.timer.getTime() - t0) * 1000
+		if ms >= 20 then
+			slow = slow or {}
+			slow[#slow + 1] = ("%s=%.0fms"):format(name, ms)
+		end
+	end
 
-	self.joystickModel:update(dt)
+	step("app", function() self.app:update() end)
+	step("joystick", function() self.joystickModel:update(dt) end)
+	step("cache", function() self.cacheModel:update() end)
+	step("background", function() self.backgroundModel:update() end)
+	step("chartPreview", function() self.chartPreviewModel:update() end)
+	step("ui", function() self.ui:update(dt) end)
+	step("notification", function() self.notificationModel:update() end)
 
-	self.cacheModel:update()
-
-	self.backgroundModel:update()
-	self.chartPreviewModel:update()
-	self.ui:update(dt)
-	self.notificationModel:update()
+	if slow then
+		update_slow_log(("%.3f %s"):format(love.timer.getTime(), table.concat(slow, " ")))
+	end
 end
 
 function GameController:draw()
