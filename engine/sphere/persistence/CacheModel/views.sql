@@ -114,6 +114,7 @@ chartdiffs.rate = 1000
 LEFT JOIN chartplays ON
 chartmetas.hash = chartplays.hash AND
 chartmetas.`index` = chartplays.`index`
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,
@@ -205,6 +206,7 @@ chartdiffs.rate = 1000
 LEFT JOIN chartplays ON
 chartmetas.hash = chartplays.hash AND
 chartmetas.`index` = chartplays.`index`
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,
@@ -297,6 +299,7 @@ chartmetas.`index` = chartplays.`index` AND
 chartdiffs.modifiers = chartplays.modifiers AND
 chartdiffs.rate = chartplays.rate AND
 chartdiffs.mode = chartplays.mode
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,
@@ -390,6 +393,7 @@ chartmetas.`index` = chartplays.`index` AND
 chartdiffs.modifiers = chartplays.modifiers AND
 chartdiffs.rate = chartplays.rate AND
 chartdiffs.mode = chartplays.mode
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,
@@ -495,6 +499,7 @@ chartmetas.hash = chartplays.hash AND
 chartmetas.`index` = chartplays.`index` AND
 chartdiffs.modifiers = chartplays.modifiers AND
 chartdiffs.rate = chartplays.rate
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,
@@ -599,6 +604,7 @@ chartmetas.hash = chartplays.hash AND
 chartmetas.`index` = chartplays.`index` AND
 chartdiffs.modifiers = chartplays.modifiers AND
 chartdiffs.rate = chartplays.rate
+WHERE chartfiles.hash IS NOT NULL
 GROUP BY
 chartfile_set_id,
 chartfile_id,

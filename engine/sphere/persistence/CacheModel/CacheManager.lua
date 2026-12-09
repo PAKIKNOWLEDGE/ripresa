@@ -108,6 +108,10 @@ function CacheManager:processChartfile(chartfile, location_prefix)
 	local ok, chart_chartmetas = self.chartmetaGenerator:generate(chartfile, content, false)
 
 	if not ok then
+		-- Undecodable/unsupported chart (e.g. .ssc): the row was inserted
+		-- before parsing and has no hash. Drop it so the select list never
+		-- materializes a chartfile without a hash.
+		self.chartfilesRepo:deleteChartfiles({ id = chartfile.id })
 		return
 	end
 
