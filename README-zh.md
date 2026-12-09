@@ -70,9 +70,9 @@ tools\build-play.bat
 - 首次使用会自动下载并校验：`python tools\fetch-runtime.py`
   （另有 `--verify DIR`、`--import DIR`、`--offline`、`--print-dir`）
 
-两个固定来源：本仓库以发布资产形式提供的 LÖVE 12 Windows 运行时（zlib/SDL3 授权），
-以及上游 `gucci-mania` release 的 `build.zip`（含 BASS、FFmpeg 等专有原生库）。
-两者都不进 git，任何脚本里都没有本机绝对路径。完整说明见 `docs/BUILD.md`。
+运行时是本仓库的一个固定发布资产：一个 Windows x64 压缩包，内含 LÖVE 12（zlib/SDL3）
+与游戏原生库（BASS、FFmpeg 等，未修改、非商业用途，与上游的分发方式一致）。
+它不进 git，任何脚本里都没有本机绝对路径。完整说明见 `docs/BUILD.md`。
 
 构建会先删除 `bin` 与旧压缩包，旧 DLL 不会残留；`<play dir>\userdata\`（谱面、
 成绩、设置、皮肤）只在首次从 `userdata-template/` 生成，之后永不触碰。用

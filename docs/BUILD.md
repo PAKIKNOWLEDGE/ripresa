@@ -12,10 +12,9 @@ A flat Windows x64 directory that ends up as `<play dir>\bin\win64`:
 
 | Source | Files | Why |
 |---|---|---|
-| `runtime-love12` release asset of this repository (6.4 MB) | `love.exe`, `lovec.exe`, `love.dll`, `lua51.dll`, `SDL3.dll`, `OpenAL32.dll`, MSVC runtime, license files | LÖVE 12 nightly with the Vulkan backend. zlib/SDL3 licensed, so it is published as a pinned asset instead of from a CI artifact that expires. |
-| upstream `gucci-mania` release `build.zip` (123.7 MB) | `bass*.dll`, `av*.dll`, `sqlite3.dll`, `libiconv-2.dll`, `minacalc.dll`, `video.dll`, … | The game's proprietary native libraries. Taken from the upstream release rather than redistributed here. |
+| this repository's `runtime-love12` release asset (65.9 MB) | `love.exe`, `lovec.exe`, `love.dll`, `lua51.dll`, `SDL3.dll`, `OpenAL32.dll`, MSVC runtime, `bass*.dll`, `av*.dll`, `sqlite3.dll`, `libiconv-2.dll`, `minacalc.dll`, `video.dll`, … | LÖVE 12 nightly (Vulkan) plus the game's native libraries. The third-party binaries are unmodified and redistributed for non-commercial use, exactly as upstream's release does; BASS's licence forbids reselling or sublicensing itself, not bundling the DLL with a non-commercial end-user product. |
 
-Both URLs and the sha256 of every extracted file live in `tools/runtime.json`.
+The URL and the sha256 of every extracted file live in `tools/runtime.json`.
 Nothing is stored in git, and no absolute path appears in any script.
 
 ## Commands

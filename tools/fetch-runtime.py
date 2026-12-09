@@ -143,9 +143,8 @@ def ensure(manifest, allow_download):
         raise SystemExit(2)
     sources = manifest.get("sources") or {}
     downloads = os.path.join(cache_root(), "downloads")
-    # Upstream first: its bin/win64 contains an older LÖVE, and the pinned
-    # LÖVE 12 archive must win the files they share.
-    for key in ("upstream", "love12"):
+    # Sources are applied in manifest order; later ones win shared files.
+    for key in sources:
         source = sources.get(key)
         if not source:
             continue

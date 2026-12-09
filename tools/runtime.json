@@ -204,18 +204,11 @@
   }
  ],
  "sources": {
-  "love12": {
-   "url": "https://github.com/PAKIKNOWLEDGE/ripresa/releases/download/runtime-love12/love12-win64.zip",
-   "sha256": "818ae7f69432357304703da92c6b7865db580f347dca9361b576d717227fb28d",
+  "runtime": {
+   "url": "https://github.com/PAKIKNOWLEDGE/ripresa/releases/download/runtime-love12/ripresa-runtime-win64.zip",
+   "sha256": "b19ba5986dffc8d4c7d3886b4b631c9e7a2703379561fe06b43a41afc9ffd91f",
    "kind": "zip-flat",
-   "note": "LOVE 12 nightly (commit 7fb190f) win64 runtime; zlib/SDL3 licensed."
-  },
-  "upstream": {
-   "url": "https://github.com/Nimue-lua/gucci-mania/releases/download/0.3-alpha3/build.zip",
-   "sha256": "ad7088aceea72d4b17445b728163b1f78caaa4777fdde7cb167914b9fe850e5b",
-   "kind": "zip-members",
-   "prefix": "build/bin/win64/",
-   "note": "Game-specific native libraries (BASS, FFmpeg, sqlite, ...). Taken from the upstream release instead of being redistributed here."
+   "note": "Complete win64 runtime: LOVE 12 (Vulkan) plus the game's native libraries (BASS, FFmpeg, sqlite...). Unmodified third-party binaries, redistributed the same way upstream does, for non-commercial use."
   }
  }
 }

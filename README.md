@@ -77,11 +77,11 @@ tools\build-play.bat
 - first use fetches and verifies it: `python tools\fetch-runtime.py`
   (`--verify DIR`, `--import DIR`, `--offline`, `--print-dir`)
 
-The two pinned sources are the LÖVE 12 Windows runtime published as a release
-asset of this repository (zlib/SDL3 licensed) and the upstream `gucci-mania`
-release `build.zip`, which carries the game's proprietary native libraries
-(BASS, FFmpeg). Neither lives in git and no absolute path appears in any script.
-Full reference: `docs/BUILD.md`.
+The runtime is one pinned release asset of this repository: a single Windows x64
+archive with LÖVE 12 (zlib/SDL3) and the game's native libraries (BASS, FFmpeg,
+redistributed unmodified for non-commercial use, the same way upstream does).
+It does not live in git and no absolute path appears in any script. Full
+reference: `docs/BUILD.md`.
 
 The build deletes `bin` and the packed archives before copying, so stale DLLs
 cannot survive, and `<play dir>\userdata\` (charts, scores, settings, skins) is
