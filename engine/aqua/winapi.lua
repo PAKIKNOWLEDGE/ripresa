@@ -108,6 +108,8 @@ ffi.cdef [[
 		DWORD  dwMilliseconds
 	);
 
+	void Sleep(DWORD dwMilliseconds);
+
 	BOOL CloseHandle(
 		HANDLE hObject
 	);
@@ -276,9 +278,11 @@ function winapi.sleep(s)
 		-- TIMER_ALL_ACCESS (0x1F0003)
 		sleep_timer = ffi.C.CreateWaitableTimerExW(nil, nil, 0x00000001 + 0x00000002, 0x1F0003)
 		if sleep_timer == nil then
-			print("error in CreateWaitableTimerW")
+			-- No waitable timer available: fall back to kernel Sleep (coarse,
+			-- ~15.6ms granularity) instead of silently not sleeping at all.
+			ffi.C.Sleep(math.max(0, math.floor(s * 1000)))
+			return
 		end
-		return
 	end
 
 	li_p[0].QuadPart = -s * 1e7 -- in 100ns

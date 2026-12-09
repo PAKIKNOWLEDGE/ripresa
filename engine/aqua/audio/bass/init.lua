@@ -28,7 +28,10 @@ audio.init = bass.init
 audio.reinit = bass.reinit
 
 audio.default_dev_period = bass.default_dev_period
-audio.default_dev_buffer = bass.default_dev_buffer
+-- Ripresa default: 20ms is the practical minimum on Windows (buffer >= 2x the
+-- fixed 10ms device period). BASS's own default is 30ms; the UI Reset button
+-- and the AudioModel migration both target this tighter value.
+audio.default_dev_buffer = 20
 audio.setDevicePeriod = bass.setDevicePeriod
 audio.setDeviceBuffer = bass.setDeviceBuffer
 
