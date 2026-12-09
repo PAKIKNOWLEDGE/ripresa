@@ -60,6 +60,19 @@ The script refuses to assemble anything if a single file fails its hash, then:
 
 Play dir default: `%RIPERSA_PLAY%` or `<repo>\..\ripresa-play`.
 
+## Portable release
+
+```bat
+tools\package-release.bat [out-zip]
+```
+
+Builds into a clean staging directory (`<repo>\..\ripresa-release`) and packs it
+into `<repo>\..\ripresa-win64.zip` (default). The staging directory is deleted
+and rebuilt every time, and the script refuses to run if it finds charts inside
+it — a release never carries someone's player data. The archive contains the
+runtime, `Ripresa.exe`, `game.love`, `userdata\pkg\osuUI.zip` and the userdata
+template only.
+
 ## Changing the runtime
 
 Bump `version` in `tools/runtime.json`, list the new files with size and sha256

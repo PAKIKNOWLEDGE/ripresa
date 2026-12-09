@@ -62,6 +62,15 @@ this can be resumed without rebuilding the environment.
 
 ## Build & run
 
+## Play without building
+
+Download `ripresa-win64.zip` from the
+[`playable-0.3-alpha3`](https://github.com/PAKIKNOWLEDGE/ripresa/releases/tag/playable-0.3-alpha3)
+release, unzip it anywhere and run `Ripresa.exe`. It contains the runtime, the
+launcher, `game.love` and the UI package — **no charts**: put yours in
+`userdata\charts`, and everything you play stays inside that folder. Add
+`--console` for a log window.
+
 The repository is source only, and the runtime is not stored in it.
 `tools/runtime.json` pins every runtime file by size and sha256 and names the two
 public archives it comes from; `tools\build-play.bat` resolves that runtime,

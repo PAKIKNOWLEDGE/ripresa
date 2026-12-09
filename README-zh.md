@@ -56,6 +56,13 @@ Vulkan 路径实测：帧成对产出（约 12.9 ms 然后约 1 ms），两帧�
 
 ## 构建与运行
 
+## 不用构建，直接玩
+
+从 [`playable-0.3-alpha3`](https://github.com/PAKIKNOWLEDGE/ripresa/releases/tag/playable-0.3-alpha3)
+发布页下载 `ripresa-win64.zip`，解压到任意位置，运行 `Ripresa.exe` 即可。包里含运行时、
+启动器、`game.love` 与 UI 包，**不含谱面**：把你的谱面放进 `userdata\charts`，
+游玩产生的一切都留在那个目录里。加 `--console` 可看到日志窗口。
+
 仓库只放源码，运行时也不进仓库。`tools/runtime.json` 用「文件大小 + sha256」钉住
 运行时的每个文件，并声明它来自哪两个公开压缩包；`tools\build-play.bat` 先解析、
 逐文件校验，通过后才组装可玩目录。
