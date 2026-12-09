@@ -43,6 +43,17 @@ if love.system.getOS() == "Windows" then
 end
 
 Loop.quitting = false
+
+-- Frame-time profiler: enable by placing an empty "frametime" file in the
+-- write directory; each frame's schedule is appended to frametime.log
+-- (t = seconds since start, dt = last frame delta, sleep = limiter sleep).
+local frametime_profiling = jit.os == "Windows"
+	and love.filesystem.getInfo("frametime", "file")
+local frametime_log
+if frametime_profiling then
+	frametime_log = assert(io.open("frametime.log", "w"))
+end
+local frame_start_time = 0
 ---@return number?
 function Loop:quittingLoop()
 	love.event.pump()
@@ -109,7 +120,8 @@ function Loop:run()
 		love.timer.step()
 		local time = love.timer.getTime()
 
-		Loop.dt = time - Loop.time
+		local last_frame_dt = time - Loop.time
+		Loop.dt = last_frame_dt
 		Loop.prevTime, Loop.time = Loop.time, time
 
 		local timingsEvent = Loop.time
@@ -190,6 +202,15 @@ function Loop:run()
 		if Loop.fpslimit > 0 and not Loop.unlimited_fps then
 			fpsLimitTime = math.max(fpsLimitTime + 1 / Loop.fpslimit, frameEndTime)
 			sleep(fpsLimitTime - frameEndTime)
+		end
+
+		if frametime_log then
+			frame_start_time = frame_start_time + 1
+			frametime_log:write(("%d %.6f %.6f %d %.6f %.6f %.6f\n"):format(
+				frame_start_time, time, last_frame_dt,
+				math.max(0, (fpsLimitTime or 0) - frameEndTime or 0) * 1e6,
+				Loop.timings.event, Loop.timings.update, Loop.timings.draw))
+			frametime_log:flush()
 		end
 	end
 end
