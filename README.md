@@ -44,10 +44,11 @@ positional argument):
   upstream release build, which provides `bin/` and `conf.lua`; it cannot be
   regenerated from this repository)
 
-The script deletes the previous play directory, copies the LÖVE runtime and
-the `userdata-template/`, packs `engine/` → `game.love` and
-`packages/osu_ui/` → `userdata\pkg\osuUI.zip` (archives are deleted first so
-stale entries cannot survive), and copies `launcher\Ripresa.exe`.
+The script refreshes the code artifacts (`game.love`, `userdata\pkg\osuUI.zip`,
+`Ripresa.exe`, `bin\`, `conf.lua`). Archives are deleted before repacking so
+stale entries cannot survive. `<play dir>\userdata\` — the player's charts,
+scores, settings and skins — is created from `userdata-template/` on the first
+build only and is never touched afterwards.
 
 Start the game with `<play dir>\Ripresa.exe`; add `--console` for a console
 window with logs. Chart imports, scores and skins live in

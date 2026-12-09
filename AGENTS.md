@@ -11,7 +11,10 @@ Repository conventions for automated agents working in this checkout.
 3. The repository is source-only. Build the playable game with
    `tools\build-play.bat` into a play directory **outside** the repo (default
    `<repo>\..\ripresa-play`); never commit runtime data. Archives are deleted
-   before repacking so stale entries cannot survive.
+   before repacking so stale entries cannot survive. The build must NEVER
+   delete or overwrite `<play dir>\userdata\` — it holds the player's charts,
+   scores, settings and skins. Only code artifacts (game.love, osuUI.zip, exe,
+   bin, conf.lua) are refreshed.
 4. `main` is the pristine 0.3-alpha3 baseline (tag `baseline-0.3-alpha3`).
    Feature work goes on `offline` (or a branch off it). Never rebase `main`.
 5. Do not launch the game (`<play dir>\Ripresa.exe`, `lovec.exe`) without
