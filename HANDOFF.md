@@ -89,6 +89,11 @@ Manual verification checklist:
 
 ## Resuming work from a session started elsewhere
 
+Run the session with the **repo root as cwd**; tools, `bash`, and relative paths
+then agree with each other. The evidence tree sits at `..\gucci-src\reference`
+from there, so it is reachable relatively — `--add-dir` is only needed if the
+session cannot start in the repo.
+
 `omp` has no plain `cd`, but two built-ins change the workspace without a
 relaunch:
 
