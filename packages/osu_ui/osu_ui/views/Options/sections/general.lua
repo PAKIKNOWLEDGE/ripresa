@@ -13,6 +13,26 @@ return function(section)
 	local scene = section:findComponent("scene") ---@cast scene osu.ui.Scene
 	local text = scene.localization.text
 
+	section:group(text.Options_Other, function(group)
+		local nickname_textbox = group:textBox({
+			label = text.Options_OfflineNickname,
+			value = osu.offlineNickname
+		})
+
+		if nickname_textbox then
+			group:button({
+				label = text.General_Apply,
+				onClick = function()
+					local nickname = nickname_textbox.input:sub(1, 20)
+					if osu.offlineNickname ~= nickname then
+						osu.offlineNickname = nickname
+						section:getViewport():triggerEvent("event_nicknameChanged")
+					end
+				end
+			})
+		end
+	end)
+
 	section:group(text.Options_Graphics_Language, function(group)
 		local localization_list = scene.ui.assetModel:getLocalizationNames()
 		group:combo({

@@ -31,8 +31,6 @@ function PlayerInfoView:load()
 	self.scene = scene
 	self.rating = self.selectApi:getConfigs().osu_ui.playerInfoRating ---@type string
 
-	self:getViewport():listenForEvent(self, "event_nicknameChanged")
-
 	self:setProfileInfo()
 
 	self.width, self.height = 330, 86
