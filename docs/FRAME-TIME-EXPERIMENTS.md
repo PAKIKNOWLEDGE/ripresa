@@ -21,3 +21,18 @@ Findings:
   DwmFlush placements tested were unreliable).
 
 Judge: tools/judge-frametime.py (acceptance per AGENTS.md rule 8).
+
+## Open lead (2026-12-09): ~1s periodic spike component
+
+Group "vsync=1 fps=0" (22577 frames, best measured 0.81%): spike intervals
+cluster at 133-144 frames ≈ 1.0 s (144×6, 142×5, 139×5, 133×4, 284×3);
+23% of consecutive spike pairs fall in the 120-160 frame band. Random-phase
+submission cannot produce this clustering — a once-per-second background
+activity is a contributing cause. No 1-second timer exists in the codebase;
+prime suspect is the LuaJIT GC (probe did not record GC data). Next probe
+adds gc_kbytes + gc_step_ms columns.
+
+Target redefined by owner: not "osu!stable" (called 屎山) — **match osu!lazer
+smoothness**. That means spike rate well below 0.3%, ideally zero perceptible
+hitches: the lazer reference is ~5-15ms audio latency with no visible frame
+time outliers.
