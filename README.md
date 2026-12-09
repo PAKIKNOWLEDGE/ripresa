@@ -112,6 +112,25 @@ Recorded experiments and both failed and successful attempts live in
 `docs/FRAME-TIME-EXPERIMENTS.md`; marker files are documented in
 `docs/DEBUG.md`.
 
+## Roadmap
+
+Nothing here is designed yet. The list records intent, not a plan.
+
+- **StepMania `.ssc`** — a decoder exists (`chartbase/stepmania/SscChartDecoder.lua`) but it
+  delegates to the SM path; SSC-specific timing (warps, stops, speed segments) needs to be
+  verified case by case, and the chart tree must show the result correctly.
+- **osu!direct** — removed together with the rest of the network stack. Bringing it back means
+  deciding what "online" is allowed to mean in an offline-first client; no design yet.
+- **Chart-load and intermittent stalls** — steady state runs at the display rate; the remaining
+  0.1–2 s stalls are parked with the measurements in `docs/FRAME-TIME-EXPERIMENTS.md`.
+- **DPI scaling across displays** — window sizing assumes a single scale factor; per-monitor
+  scaling is not handled.
+- **Remaining brand assets** — menu art and icons still carry the old name; code identifiers are
+  intentionally left alone.
+- **Upstream picks** — the engine's upstream is unmaintained, but fixes from
+  `Nimue-lua/soundsphere` and `semyon422/rizu` that still apply to this tree are worth
+  re-evaluating now and then.
+
 ## Layout
 
 | Path | Contents |
@@ -243,6 +262,21 @@ tools\build-play.bat
 
 所有实验记录（含失败的尝试）在 `docs/FRAME-TIME-EXPERIMENTS.md`，marker 说明在
 `docs/DEBUG.md`。
+
+## 未来计划
+
+以下都还没有设计，只是记录意向，不是排期。
+
+- **StepMania `.ssc`** — 已有解码器（`chartbase/stepmania/SscChartDecoder.lua`），但它走的是 SM
+  那套转换路径；SSC 特有的 timing（warp、stop、变速段）需要逐项验证，选曲树也要能正确呈现。
+- **osu!direct** — 已随整个网络栈一起移除。要恢复它，先得回答「离线优先的客户端允许什么样的在线
+  功能」，目前没有设计。
+- **进谱加载与间歇性停顿** — 稳态帧率已贴着刷新率；剩下 0.1–2 秒的停顿已搁置，测量记录在
+  `docs/FRAME-TIME-EXPERIMENTS.md`。
+- **跨显示器的 DPI 缩放** — 窗口尺寸假设只有一个缩放系数；多显示器不同缩放的场景还没处理。
+- **剩余品牌资产** — 菜单美术与图标仍是旧名；代码标识符有意不动。
+- **跟进上游** — 引擎上游已停更，但 `Nimue-lua/soundsphere` 与 `semyon422/rizu` 里仍适用的修复
+  值得定期回看。
 
 ## 目录结构
 
