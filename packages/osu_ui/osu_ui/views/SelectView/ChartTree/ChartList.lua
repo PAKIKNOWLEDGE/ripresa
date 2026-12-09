@@ -88,6 +88,12 @@ end
 ---@param index integer
 ---@param mouse_click boolean?
 function ChartList:selectItem(index, mouse_click)
+	-- A search can filter every entry away; selecting then has nothing to do.
+	local items_now = self:getItems()
+	if #items_now == 0 or not items_now[index] then
+		return
+	end
+
 	local prev_set_index = self.selectedSetIndex
 	local prev_index = self:getSelectedItemIndex()
 	local prev_hole_size = self.holeSize
@@ -226,6 +232,9 @@ end
 function ChartList:updatePanelInfo(panel, index)
 	local items = self:getItems()
 	panel.index = index
+	if not items[index] then
+		return
+	end
 
 	if not self.highScrollSpeed then
 		---@type number

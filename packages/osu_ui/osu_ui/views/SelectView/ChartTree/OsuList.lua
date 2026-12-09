@@ -80,7 +80,11 @@ end
 ---@return number
 function OsuWindowList:getSelectedItemSetIndex()
 	local items = self:getItems()
-	return items[self:getSelectedItemIndex()].chartfile_set_id
+	local item = items[self:getSelectedItemIndex()]
+	if not item then
+		return 0
+	end
+	return item.chartfile_set_id
 end
 
 ---@return number
