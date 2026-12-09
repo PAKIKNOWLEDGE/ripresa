@@ -29,6 +29,11 @@ Loop.startTime = 0
 Loop.stats = {}
 Loop.asynckey = false
 Loop.dwmflush = false
+-- Presentation pacing (see the frame loop): anchor each frame to
+-- frame_start + 1/refresh so presentation cannot bunch two frames together.
+Loop.presentPacing = true
+Loop.refreshRate = 0
+Loop.vsync = 0
 Loop.timings = {
 	event = 0,
 	update = 0,
@@ -43,6 +48,13 @@ if love.system.getOS() == "Windows" then
 end
 
 Loop.quitting = false
+
+do
+	local ok, _, _, flags = pcall(love.window.getMode)
+	if ok and flags and flags.refreshrate then
+		Loop.refreshRate = flags.refreshrate
+	end
+end
 
 -- Frame-time profiler: enable by placing an empty "frametime" file in the
 -- write directory; each frame's schedule is appended to frametime.log
@@ -198,6 +210,25 @@ function Loop:run()
 
 		local timingsSleep = love.timer.getTime()
 		Loop.timings.draw = timingsSleep - timingsDraw
+
+		-- Present pacing: keep one frame per display period. Some presentation
+		-- paths (Vulkan swapchain, DWM queues) return early on one frame and
+		-- then let the next frame reach the display almost immediately, which
+		-- shows up as uneven 12.9ms/1ms output pairs even though the average
+		-- rate matches the refresh rate. Anchoring each frame to
+		-- frame_start + period removes that bunching. Only active when vsync
+		-- is on (vsync=0 means the user asked for uncapped output).
+		if Loop.presentPacing and Loop.vsync ~= 0 and Loop.refreshRate > 0 then
+			local target = time + 1 / Loop.refreshRate
+			local remaining = target - love.timer.getTime()
+			if remaining > 0 then
+				local busy = math.min(remaining, 0.0008)
+				if remaining - busy > 0 then
+					sleep(remaining - busy)
+				end
+				while love.timer.getTime() < target do end
+			end
+		end
 
 		if Loop.fpslimit > 0 and not Loop.unlimited_fps then
 			fpsLimitTime = math.max(fpsLimitTime + 1 / Loop.fpslimit, frameEndTime)
