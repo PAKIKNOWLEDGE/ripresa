@@ -18,7 +18,10 @@ release (`0.3-alpha3`) so it can be built and modified again.
 | `packages/osu_ui/` | osu!-style UI package (MIT, © Thetan) |
 | `packages/optional/` | Optional plugins: MinaCalc, PlayerProfile, ManipFactor |
 | `tools/` | `repack-game.bat`, `repack-osu-ui.bat` |
-| `docs/` | `UPSTREAM.md` (provenance, hashes), `THIRD_PARTY.md` (licensing) |
+| `docs/UPSTREAM.md` | Provenance, release hashes, reproduction gap |
+| `THIRD_PARTY.md` | Licensing: GPL/MIT/OFL/CC, BASS, distribution obligations |
+| `HANDOFF.md` | Current state, verification status, how to resume |
+| `AGENTS.md` | Rules for automated agents in this checkout |
 | `legacy/` | Frozen upstream launcher / build toolchain. Not used by the build. |
 | `dist/` | Runtime directory (gitignored, assembled from the release build) |
 | `assets/`, `userdata/` | Launcher assets and default user data |
