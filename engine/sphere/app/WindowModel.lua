@@ -18,7 +18,7 @@ WindowModel.baseVsync = 1
 local function getDimensions(mode)
 	local flags = mode.flags
 	if flags.fullscreen then
-		return love.window.getDesktopDimensions()
+		return love.window.getDesktopDimensions(flags.display)
 	else
 		return mode.window.width, mode.window.height
 	end
@@ -90,9 +90,15 @@ end
 ---@param fullscreentype string
 function WindowModel:setFullscreen(fullscreen, fullscreentype)
 	local mode = self.mode
+	if fullscreentype == "desktop" then
+		-- SDL_WINDOW_FULLSCREEN_DESKTOP: no display mode switch, no GL context
+		-- recreation, and SDL restores the previous window size on exit.
+		love.window.setFullscreen(fullscreen, "desktop")
+		return
+	end
 	local width, height
-	if self.fullscreen then
-		width, height = love.window.getDesktopDimensions()
+	if fullscreen then
+		width, height = love.window.getDesktopDimensions(mode.flags.display)
 	else
 		width, height = mode.window.width, mode.window.height
 	end
