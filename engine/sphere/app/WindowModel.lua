@@ -84,6 +84,7 @@ function WindowModel:update()
 	loop.unlimited_fps = graphics.unlimited_fps
 	loop.asynckey = graphics.asynckey
 	loop.dwmflush = graphics.dwmflush
+	loop.compositorSync = graphics.compositorSync
 end
 
 ---@param event table

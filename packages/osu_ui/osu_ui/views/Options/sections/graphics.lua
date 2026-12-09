@@ -91,6 +91,10 @@ return function(section)
 				label  = "DWM flush",
 				key = { g, "dwmflush" }
 			})
+			group:checkbox({
+				label  = "Compositor sync",
+				key = { g, "compositorSync" }
+			})
 		end
 	end)
 
