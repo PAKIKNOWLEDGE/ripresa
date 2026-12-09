@@ -11,7 +11,10 @@ local jit = require("jit")
 local MidiInputFactory = require("native.midi.MidiInputFactory")
 
 if jit.os == "Windows" then
-	sleep = love.timer.sleep
+	-- aqua's sleep waits on a high-resolution waitable timer (~0.5ms) instead
+	-- of SDL_Delay (~1-2ms with jitter). Create the timer up front so the first
+	-- paced frame is not delayed by timer creation.
+	sleep(0)
 end
 
 -- Static class
@@ -234,11 +237,13 @@ function Loop:run()
 			print(("present pacing: %.2f Hz (refresh %s, fps limit %s)"):format(
 				pace_rate, tostring(Loop.refreshRate), tostring(Loop.fpslimit)))
 		end
+		local paced = false
 		if Loop.presentPacing and not Loop.unlimited_fps and pace_rate > 0 then
+			paced = true
 			local target = time + 1 / pace_rate
 			local remaining = target - love.timer.getTime()
 			if remaining > 0 then
-				local busy = math.min(remaining, 0.0008)
+				local busy = math.min(remaining, 0.0005)
 				if remaining - busy > 0 then
 					sleep(remaining - busy)
 				end
@@ -246,7 +251,7 @@ function Loop:run()
 			end
 		end
 
-		if Loop.fpslimit > 0 and not Loop.unlimited_fps then
+		if not paced and Loop.fpslimit > 0 and not Loop.unlimited_fps then
 			fpsLimitTime = math.max(fpsLimitTime + 1 / Loop.fpslimit, frameEndTime)
 			sleep(fpsLimitTime - frameEndTime)
 		end
