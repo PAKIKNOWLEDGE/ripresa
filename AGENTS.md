@@ -2,8 +2,7 @@
 
 Repository conventions for automated agents working in this checkout.
 
-1. Read `HANDOFF.md` first; `docs/UPSTREAM.md` explains provenance, `THIRD_PARTY.md`
-   licensing.
+1. `docs/UPSTREAM.md` explains provenance; `THIRD_PARTY.md` covers licensing.
 2. `engine/` is the only build source (`game.love` contents). `legacy/` is frozen
    history — never copy `legacy/love/` over `engine/`.
 3. `dist/` is gitignored runtime. Rebuild with `tools\repack-game.bat` and
