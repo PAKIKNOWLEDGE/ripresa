@@ -1,0 +1,23 @@
+# Frame-time probe experiments (144Hz display, desktop fullscreen)
+
+| Session | Config | Frames | dt median | Spikes >12ms | Chained after zero-sleep |
+|---|---|---|---|---|---|
+| compositorSync era | vsync=0 fps=0 + frame-head flush | 3787 | 13.89ms (72fps) | 99.5% | n/a |
+| vsync=1, fps=0 (random phase) | vsync=1 fps=0 | 22577 | 6.95ms | 0.81% | 427 |
+| vsync=1, fps=144 (old limiter) | vsync=1 fps=144 | 5322 | 6.96ms | 1.41% | 105 (74/74 of spikes preceded zero-sleep) |
+| vsync=1, fps=144 (phase-grid limiter, 405d7f8) | vsync=1 fps=144 | 12514 | 6.98ms | 1.67% | **0** |
+| vsync=1, fps=144 (grid, short session) | vsync=1 fps=144 | 1856 | 6.99ms | 5.12% | 0 |
+
+Findings:
+- Old limiter: overruns produce sleep=0, submission phase randomizes, chains of
+  missed composition periods follow (100% of spikes in the 5322-frame session).
+- Phase-grid limiter (405d7f8): eliminated the zero-sleep chain entirely (0
+  chained in 12514 frames) but fixed the submission phase to an arbitrary grid
+  point that can sit right at the composition deadline; periodical collisions
+  produced 1.67-5.12% spike rate. REJECTED and reverted (cfa237b).
+- Best measured config so far: vsync=1, fps=0 (random submission) at 0.81%.
+- Remaining open question: deterministic phase alignment between the fps grid
+  and the compositor period (would require a compositor-phase reference; both
+  DwmFlush placements tested were unreliable).
+
+Judge: tools/judge-frametime.py (acceptance per AGENTS.md rule 8).
