@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1451" height="654" viewBox="0 0 1451 654">
+  <defs>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f75cf5"/>
+      <stop offset="0.6" stop-color="#e050c0"/>
+      <stop offset="1" stop-color="#a83a86"/>
+    </linearGradient>
+  </defs>
+
+  <text x="726" y="250" font-family="Quicksand" font-weight="400" font-size="72"
+        fill="#ffffff" text-anchor="middle" opacity="0.92">Welcome to...</text>
+
+  <text x="726" y="430" font-family="Quicksand" font-weight="700" font-size="188"
+        fill="url(#glow)" text-anchor="middle" letter-spacing="-4">Ripresa</text>
+
+  <text x="726" y="530" font-family="Quicksand" font-weight="400" font-size="46"
+        fill="#ffffff" text-anchor="middle" opacity="0.86">Yet another VSRG Client</text>
+</svg>

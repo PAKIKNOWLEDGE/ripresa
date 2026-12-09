@@ -1,0 +1,12 @@
+{
+  "name": "ripresa-brand",
+  "private": true,
+  "type": "module",
+  "description": "Vector sources and build script for the Ripresa brand assets",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1166" height="178" viewBox="0 0 1166 178">
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f060a0"/>
+      <stop offset="0.55" stop-color="#c0438a"/>
+      <stop offset="1" stop-color="#7d2b5f"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="16" width="1150" height="146" rx="73" fill="url(#bar)"/>
+
+  <text x="96" y="98" font-family="Quicksand" font-weight="700" font-size="58"
+        fill="#ffffff">Options</text>
+  <text x="96" y="136" font-family="Quicksand" font-weight="400" font-size="24"
+        fill="#ffffff" opacity="0.85">Change Ripresa settings</text>
+</svg>

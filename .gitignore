@@ -1,5 +1,7 @@
 dist/
 runtime/
+node_modules/
+brand/node_modules/
 *.love
 *.zip
 *.bak
