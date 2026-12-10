@@ -30,17 +30,38 @@ function ImageAnimationView:loadImages()
 	local images = {}
 	local range = self.range
 	if not range then
-		images[0] = love.graphics.newImage(fileFinder:findFile(self.image))
+		local path = fileFinder:findFile(self.image)
+		if path then
+			images[0] = love.graphics.newImage(path)
+		end
 	else
-		for i = range[1], range[2], range[1] < range[2] and 1 or -1 do
-			images[i] = love.graphics.newImage(fileFinder:findFile(self.image:format(i)))
+		local step = range[1] < range[2] and 1 or -1
+		local first
+		for i = range[1], range[2], step do
+			local path = fileFinder:findFile(self.image:format(i))
+			if path then
+				local image = love.graphics.newImage(path)
+				images[i] = image
+				first = first or image
+			end
+		end
+		-- skins may declare more animation frames than they ship. Reuse the
+		-- first frame for the gaps so drawing never indexes a nil image.
+		if first then
+			for i = range[1], range[2], step do
+				images[i] = images[i] or first
+			end
 		end
 	end
 	self.images = images
 end
 
 function ImageAnimationView:loadQuads()
-	local image = love.graphics.newImage(self.game.fileFinder:findFile(self.image))
+	local path = self.game.fileFinder:findFile(self.image)
+	if not path then
+		return
+	end
+	local image = love.graphics.newImage(path)
 	local w, h = image:getDimensions()
 	self.image = image
 
@@ -71,9 +92,15 @@ function ImageAnimationView:draw()
 
 	local w, h
 	if self.quad then
+		if not self.quads or not self.quads[animation.frame] then
+			return
+		end
 		w, h = self.quad[3], self.quad[4]
 	else
-		local image = self.images[animation.frame]
+		local image = self.images and self.images[animation.frame]
+		if not image then
+			return
+		end
 		w, h = image:getWidth(), image:getHeight()
 	end
 
