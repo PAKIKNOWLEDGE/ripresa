@@ -116,8 +116,18 @@ local function strToColor(str)
 	if not str then
 		return { 1, 1, 1, 1 }
 	end
-	local color = string_util.split(str, ",")
-	return { love.math.colorFromBytes(tonumber(color[1]), tonumber(color[2]), tonumber(color[3]), 255) }
+	local parts = string_util.split(str, ",")
+	-- skin.ini values in the wild are not always three numbers: empty values,
+	-- two components, stray spaces and non-numeric junk all exist. osu! falls
+	-- back to white per channel instead of failing, so do the same.
+	local function channel(index)
+		local value = tonumber(parts[index])
+		if not value then
+			return 255
+		end
+		return math.max(0, math.min(255, value))
+	end
+	return { love.math.colorFromBytes(channel(1), channel(2), channel(3), 255) }
 end
 
 ---@param asset_model osu.ui.AssetModel
