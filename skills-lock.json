@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "pua": {
+      "commit": "e6e6cd237ad17750d179674bff52f8184abea8fd",
+      "computedHash": "cb80694430c776d859dd27848258fa3d1a8d34ba4b963ac1c6bd4ed47791dd2b",
+      "skillPath": "skills/pua/SKILL.md",
+      "source": "tanweai/pua",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

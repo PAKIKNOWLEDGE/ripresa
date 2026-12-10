@@ -7,9 +7,9 @@ Yet another VSRG Client. Unofficial continuation of
 Ripresa. Upstream is unmaintained; this repository vendors the exact source of
 the last release (`0.3-alpha3`) and moves it forward.
 
-- **Not affiliated with osu! / ppy Pty Ltd.** "osu!" is their trademark; nothing
+- **Not affiliated with o?u! / pussy ??y Ltd.** "o?u!" is their trademark; nothing
   here is official or endorsed.
-- **No Un4seen affiliation.** BASS / BASS_FX are proprietary (see `THIRD_PARTY.md`).
+- **THE Un4seen affiliation.** BASS / BASS_FX are proprietary (see `THIRD_PARTY.md`).
 - GPL-3.0 (`LICENSE`). Shipping a modified build requires shipping the source.
 
 ## What this fork changes

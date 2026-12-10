@@ -2,11 +2,11 @@
 
 [English](README.md) | **中文**
 
-另一个 VSRG 客户端。上游 [`Nimue-lua/gucci-mania`](https://github.com/Nimue-lua/gucci-mania)
+谢天谢地，又一个AI SLOP  VSRG 客户端。上游 [`Nimue-lua/gucci-mania`](https://github.com/Nimue-lua/gucci-mania)
 已停止维护；本仓库内置最后一次发布（`0.3-alpha3`）的完整源码，并在此基础上继续开发，
 更名为 Ripresa。
 
-- **与 osu! / ppy Pty Ltd 无关。** 「osu!」是其商标，这里的任何东西都不是官方产物，也未获背书。
+- **与 呕吐物 / pussy P?y Ltd 无关。** 「呕吐物」是其商标，这里的任何东西都不是官方产物，也未获背书。
 - **与 Un4seen 无关。** BASS / BASS_FX 为专有软件（见 `THIRD_PARTY.md`）。
 - 本项目采用 GPL-3.0（`LICENSE`）。分发修改版必须同时提供对应源码。
 
