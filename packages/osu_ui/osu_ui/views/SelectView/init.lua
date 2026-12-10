@@ -165,6 +165,9 @@ function View:transitIn()
 	self.selectApi:loadController()
 
 	self.playerInfo:reload()
+	-- Taking the screen back must take text input back: transitToGameplay and
+	-- transitToResult switch it off, and nothing re-armed it on return.
+	self:enableSearchTextInput()
 end
 
 function View:transitToGameplay()
@@ -881,6 +884,14 @@ end
 
 function View:update()
 	self.selectApi:updateController()
+
+	-- Watchdog: anything that turns SDL text input off (leaving gameplay,
+	-- closing a text box, an IME hiccup) used to silence type-to-search until
+	-- the window was re-focused. While this screen owns the events, re-arm it.
+	if self.handleEvents and love.window.hasFocus()
+		and love.keyboard.hasTextInput and not love.keyboard.hasTextInput() then
+		self:enableSearchTextInput()
+	end
 end
 
 function View:draw()
