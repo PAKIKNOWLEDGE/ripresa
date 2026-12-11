@@ -104,19 +104,24 @@ function View:transitToGameplay()
 	end)
 end
 
-function View:toggleRanking()
-	self.rankingVisible = not self.rankingVisible
-	if self.rankingTween then
-		self.rankingTween:stop()
+-- Tab toggles the score list on the right (the rows with avatar, grade and
+-- "Score: ..."), not the score breakdown.
+function View:toggleScores()
+	if not self.scores then
+		return
 	end
-	self.rankingTween = flux.to(self.rankingPanel, 0.2, {
-		alpha = self.rankingVisible and 1 or 0,
+	self.scoresVisible = not self.scoresVisible
+	if self.scoresTween then
+		self.scoresTween:stop()
+	end
+	self.scoresTween = flux.to(self.scores, 0.2, {
+		alpha = self.scoresVisible and 1 or 0,
 	}):ease("quadout")
 end
 
 function View:keyPressed(event)
 	if event[2] == "tab" then
-		self:toggleRanking()
+		self:toggleScores()
 		return true
 	elseif event[2] == "escape" then
 		self:transitToSelect()
@@ -293,13 +298,7 @@ function View:load(score_loaded)
 	}))
 
 	---- PANEL ----
-	-- Tab hides/shows everything on the right (panel background, score and the
-	-- judgement rows). Keeping them under one container makes the toggle a
-	-- single alpha tween and leaves the layout numbers untouched.
-	self.rankingVisible = true
-	self.rankingPanel = area:addChild("rankingPanel", Component({ z = 0.55 }))
-
-	self.rankingPanel:addChild("statsPanel", Image({
+	area:addChild("statsPanel", Image({
 		y = 102,
 		image = assets:loadImage("ranking-panel"),
 		z = 0.5,
@@ -324,7 +323,7 @@ function View:load(score_loaded)
 	local score_font = assets.imageFonts.scoreFont
 
 	---@class osu.ui.ResultView.Score : osu.ui.ImageValueView
-	self.score = self.rankingPanel:addChild("score", ImageValueView({
+	self.score = area:addChild("score", ImageValueView({
 		x = score_x, y = score_y,
 		origin = { x = 0.5, y = 0.5 },
 		scale = assets.useNewLayout and 1.3 or 1.05,
@@ -347,7 +346,7 @@ function View:load(score_loaded)
 		self.score:setText((self.displayInfo.scoreFormat):format(display_info.score))
 	end
 
-	local re = self.rankingPanel:addChild("rankingElements", Component())
+	local re = area:addChild("rankingElements", Component({ z = 0.55 }))
 
 	local delay = 0.06
 	self.perfect = re:addChild("perfect", RankingElement({
@@ -630,6 +629,9 @@ function View:load(score_loaded)
 		alwaysVisible = osu_cfg.result.alwaysDisplayScores,
 		z = 1,
 		onOpenScore = function(id)
+			if not self.scoresVisible then
+				return
+			end
 			self.selectApi:setScoreIndex(id)
 			self:receive({ name = "loseFocus" })
 			self.handleEvents = false
@@ -647,6 +649,7 @@ function View:load(score_loaded)
 		end
 	})) ---@cast scores osu.ui.ResultScores
 	self.scores = scores
+	self.scoresVisible = true
 
 	local online_ranking = area:addChild("onlineRanking", Button({
 		x = width / 2 - 160, y = height - 41.6,
