@@ -845,6 +845,11 @@ end
 ---@param content string
 ---@return table
 function OsuNoteSkin:parseSkinIni(content)
+	-- osu! skins are often saved as UTF-8 with BOM. The BOM is valid UTF-8, so
+	-- utf8validate keeps it, and the first line no longer starts with "[" --
+	-- which silently dropped the whole [General] section (Name became
+	-- "Unknown") for every skin saved that way.
+	content = content:gsub("^\239\187\191", "")
 	local skinini = {}
 	skinini.General = skinini.General or {}
 	skinini.Colours = skinini.Colours or {}
@@ -853,6 +858,7 @@ function OsuNoteSkin:parseSkinIni(content)
 	skinini.Mania = skinini.Mania or {}
 	local block
 	for line in (content .. "\n"):gmatch("(.-)\n") do
+		line = line:gsub("^\239\187\191", "")
 		line = line:match("^%s*(.-)%s*$")
 		if line:find("^%[") then
 			local section = line:match("^%[(.*)%]")
