@@ -524,6 +524,9 @@ function View:load()
 		x = logo_x, y = logo_y,
 		origin = { x = 0.5, y = 0.5, },
 		image = logo_img,
+		-- Mostly transparent: the mark sits in the middle of the screen and
+		-- hides skin artwork behind it. Tune this one value to taste.
+		color = { 1, 1, 1, 0.12 },
 		blockMouseFocus = true,
 		hoverScale = 0,
 		clickScale = 0,

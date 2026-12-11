@@ -1,0 +1,2 @@
+// Icon for the launcher executable (built from brand/mark.svg via brand/build.mjs).
+IDI_ICON1 ICON "..\\engine\\resources\\icon.ico"
