@@ -26,12 +26,12 @@ Repository conventions for automated agents working in this checkout.
 7. Verify Lua edits with a parser plus a `require` audit; there is no unit-test
    runner wired into this build. `unzip -t` the repacked archives when the
    engine/UI tree changes.
-8. Doubt is resolved by asking, never by guessing. This is not limited to UI:
-   if a request could mean more than one thing (which element, which screen,
-   which behaviour, which file, which of two bugs), ask the owner first, with
-   the concrete candidates. Do not "pick the most likely one and see"; a wrong
-   guess costs a build, a test session and trust, a question costs one turn.
-   Only proceed unasked when the ambiguity is trivial and reversible.
+8. Doubt is resolved by asking, never by guessing. When a request could mean
+   more than one thing (which element, which screen, which behaviour, which
+   file, which of two bugs), ask the owner first with the concrete candidates.
+   Do not "pick the most likely one and see": a wrong guess costs a build, a
+   test session and trust; a question costs one turn. Proceed unasked only when
+   the ambiguity is trivial and reversible.
 9. Frame-scheduling changes (loop.lua timing, present/flush ordering, vsync or
    fps-limit logic) must be validated with the `frametime` probe on the owner's
    machine BEFORE landing as a default: document the measured dt distribution
