@@ -312,12 +312,21 @@ function View:load()
 	self.playClickSound = assets:loadAudio("menu-play-click")
 	self.freeplayClickSound = assets:loadAudio("menu-freeplay-click")
 
+	-- The circular hole reveals the current song background through the menu
+	-- artwork. Skins that ship their own menu-background (the usual case) have
+	-- their centre punched out by it, so the hole is only cut when the panel is
+	-- the stock one.
+	local own_menu_background = assets:hasImage("menu-background")
+
 	self.stencil = self:addChild("backgroundStencil", StencilComponent({
 		width = self.width,
 		height = self.height,
 		compareMode = "less",
 		compareValue = 1,
 		stencilFunction = function()
+			if own_menu_background then
+				return
+			end
 			local x = self.logo.x
 			local y = self.logo.y
 			local scale = self.logo.scaleX

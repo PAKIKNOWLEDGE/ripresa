@@ -247,6 +247,12 @@ function Assets:newDefaultImage(name)
 end
 
 ---@param name string
+---@return boolean
+function Assets:hasImage(name)
+	return Assets.findImage(name, self.fileList) ~= nil
+end
+
+---@param name string
 ---@return love.Image
 function Assets:loadImage(name)
 	if self.images[name] then
