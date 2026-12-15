@@ -167,7 +167,7 @@ function View:load()
 		assets:loadAudio("pause-back-click"),
 		function ()
 			self.audioLoop:stop()
-			self.gameplayView:quit()
+			self.gameplayView:quit(true)
 		end
 	))
 

@@ -28,6 +28,7 @@ local getModifierString = require("osu_ui.views.modifier_string")
 local DisplayInfo = require("osu_ui.views.SelectView.DisplayInfo")
 
 local VideoExporterModal = require("osu_ui.views.VideoExporter.Modal")
+local ConfirmationModal = require("osu_ui.views.modals.Confirmation")
 
 ---@class osu.ui.SelectViewContainer : osu.ui.Screen
 ---@operator call: osu.ui.SelectViewContainer
@@ -71,6 +72,23 @@ function View:keyPressed(event)
 		if chat then
 			chat:toggle()
 		end
+		return true
+	elseif key == "delete" then
+		if self.search ~= "" then
+			return false
+		end
+		local score = self.selectApi:getSelectedScore()
+		if not score then
+			return true
+		end
+		local modal = self.scene:addChild("confirmation", ConfirmationModal({
+			text = "Delete this score and its replay? This cannot be undone.",
+			z = 0.5,
+			onClickYes = function()
+				self.selectApi:deleteScore(score.id)
+			end
+		}))
+		modal:open()
 		return true
 	elseif key == "return" then
 		self:transitToGameplay()

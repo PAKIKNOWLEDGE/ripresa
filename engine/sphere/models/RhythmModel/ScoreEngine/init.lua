@@ -36,6 +36,8 @@ function ScoreEngine:new()
 	self.scores = {}
 	self.sequence = {}
 	self.scoreSystemsByName = {}
+	self.timings = nil
+	self.subtimings = nil
 end
 
 function ScoreEngine:load()
@@ -73,6 +75,8 @@ function ScoreEngine:selectDefault()
 	self.healthsSource = scores.hp
 	self.judgesSource = scores.soundsphere
 	self.scoreSource = scores.normalscore
+	self.timings = nil
+	self.subtimings = nil
 end
 
 ---@param t sea.Timings
@@ -94,6 +98,11 @@ function ScoreEngine:createByTimings(t, st, _select)
 		if _select then
 			self:select(sys:getKey())
 		end
+	end
+
+	if _select then
+		self.timings = t
+		self.subtimings = st
 	end
 
 	return true

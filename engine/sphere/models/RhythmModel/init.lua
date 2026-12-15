@@ -146,10 +146,20 @@ function RhythmModel:getChartplayComputed(fast)
 		rating_msd = ssr.overall
 	end
 
+	local accuracy_source = scoreEngine.accuracySource
+	local score_source = scoreEngine.scoreSource
+	local is_scorev2 = scoreEngine.subtimings and scoreEngine.subtimings.name == "scorev" and scoreEngine.subtimings.data == 2
+
 	local c = ChartplayComputed()
 	c.pass = not scores.hp:isFailed()
 	c.judges = judgesSource:getJudges()
 	c.accuracy = scores.normalscore.accuracyAdjusted
+	if accuracy_source and accuracy_source ~= scores.normalscore then
+		c.judged_accuracy = accuracy_source:getAccuracy()
+	end
+	if not is_scorev2 and score_source and score_source ~= scores.normalscore then
+		c.judged_score = score_source:getScore()
+	end
 	c.max_combo = scores.base.maxCombo
 	c.miss_count = scores.base.missCount
 	c.not_perfect_count = judgesSource:getNotPerfect()
@@ -163,6 +173,9 @@ end
 ---@param replayBase sea.ReplayBase
 function RhythmModel:setReplayBase(replayBase)
 	self.replayBase = replayBase
+	if replayBase.timing_values then
+		replayBase.timing_values.nearest = replayBase.nearest
+	end
 	self.logicEngine.timings = replayBase.timing_values
 	self.timeEngine:setBaseTimeRate(replayBase.rate)
 	self.graphicEngine.constant = replayBase.const

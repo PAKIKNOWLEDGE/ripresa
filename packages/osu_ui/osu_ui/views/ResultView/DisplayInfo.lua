@@ -34,6 +34,7 @@ function DisplayInfo:load()
 
 	self.rank = 0
 	self.score = 10000000
+	self.hasScore = true
 	self.scoreFormat = "%07d"
 	self.combo = 0
 	self.grade = "D"
@@ -67,6 +68,7 @@ function DisplayInfo:loadScoreDetails()
 	local timings = self.replayBase.timings or Timings.decode(self.chartview.chartmeta_timings)
 	local subtimings = self.replayBase.subtimings
 	self.timings = timings
+	self.subtimings = subtimings
 	self.judgeName = Scoring.formatScoreSystemName(timings, subtimings)
 
 	self.marvelous = 0
@@ -219,7 +221,13 @@ function DisplayInfo:setStats()
 	self.accuracy = accuracy_source:getAccuracy()
 
 	local score_source = score_engine.scoreSource
-	self.score = score_source:getScore()
+	if score_source and score_source ~= score_engine.scores.normalscore then
+		self.score = score_source:getScore()
+		self.hasScore = true
+	else
+		self.score = 0
+		self.hasScore = false
+	end
 
 	local base = score_engine:getScoreSystem("base") ---@cast base sphere.BaseScore
 
@@ -231,7 +239,11 @@ function DisplayInfo:setStats()
 	self.mean = normalscore.normalscore.mean
 
 	local chartdiff = self.chartdiff
-	self.pp = osuPP(chartdiff.notes_count, chartdiff.osu_diff, 9, self.score)
+	if self.hasScore then
+		self.pp = osuPP(chartdiff.notes_count, chartdiff.osu_diff, 9, self.score)
+	else
+		self.pp = 0
+	end
 end
 
 return DisplayInfo

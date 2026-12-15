@@ -53,6 +53,21 @@ return function(section)
 			end
 		})
 
+		group:button({
+			label = "Delete all scores",
+			color = { 0.91, 0.19, 0, 1 },
+			onClick = function()
+				local modal = scene:addChild("confirmation", ConfirmationModal({
+					text = "Delete ALL local scores and replays? This cannot be undone.",
+					z = 0.5,
+					onClickYes = function()
+						scene.ui.selectApi:deleteAllScores()
+					end
+				}))
+				modal:open()
+			end
+		})
+
 		group:label({
 			label = "gucci!mania supporters:\nwrongsider - 2 bottles of beer and 1 bicycle"
 		})

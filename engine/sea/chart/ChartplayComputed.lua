@@ -15,6 +15,8 @@ local types = require("sea.shared.types")
 ---@field rating number enps normalscore 32
 ---@field rating_pp number
 ---@field rating_msd number
+---@field judged_accuracy number? accuracy of the active score system
+---@field judged_score number? score of the active score system
 local ChartplayComputed = class()
 
 function ChartplayComputed:new()
@@ -27,6 +29,8 @@ function ChartplayComputed:new()
 	self.rating = 0
 	self.rating_pp = 0
 	self.rating_msd = 0
+	self.judged_accuracy = nil
+	self.judged_score = nil
 end
 
 ChartplayComputed.struct = {
@@ -39,6 +43,8 @@ ChartplayComputed.struct = {
 	rating = types.number,
 	rating_pp = types.number,
 	rating_msd = types.number,
+	judged_accuracy = valid.optional(types.number),
+	judged_score = valid.optional(types.number),
 }
 
 local computed_keys = table_util.keys(ChartplayComputed.struct)

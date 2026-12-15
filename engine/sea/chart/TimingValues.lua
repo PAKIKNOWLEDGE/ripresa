@@ -28,9 +28,11 @@ end
 ---@field ShortNote sea.TimingObjectValues
 ---@field LongNoteStart sea.TimingObjectValues
 ---@field LongNoteEnd sea.TimingObjectValues
+---@field nearest boolean?
 local TimingValues = class()
 
 function TimingValues:new()
+	self.nearest = false
 	self:setSimple(0, 0)
 end
 
@@ -59,6 +61,7 @@ function TimingValues:copyFrom(values)
 	self.ShortNote = values.ShortNote
 	self.LongNoteStart = values.LongNoteStart
 	self.LongNoteEnd = values.LongNoteEnd
+	self.nearest = values.nearest
 	return self
 end
 
@@ -66,6 +69,7 @@ local validate_timing_values = valid.struct({
 	ShortNote = validate_timing_object_values,
 	LongNoteStart = validate_timing_object_values,
 	LongNoteEnd = validate_timing_object_values,
+	nearest = valid.optional(types.boolean),
 })
 
 ---@return true?

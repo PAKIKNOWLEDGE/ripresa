@@ -12,6 +12,7 @@ local ReplayBase = ChartplayBase + {}
 function ReplayBase:new()
 	ChartplayBase.new(self)
 	self.timing_values = assert(TimingValuesFactory:get(self.timings))
+	self.timing_values.nearest = self.nearest
 end
 
 ReplayBase.struct = {

@@ -113,7 +113,9 @@ CREATE TABLE IF NOT EXISTS `chartplays` (
 	`pass` INTEGER NOT NULL,
 	`rating` REAL NOT NULL,
 	`rating_pp` REAL NOT NULL,
-	`rating_msd` REAL NOT NULL
+	`rating_msd` REAL NOT NULL,
+	`judged_accuracy` REAL,
+	`judged_score` REAL
 );
 
 CREATE INDEX IF NOT EXISTS chartplays_user_id_idx ON chartplays (`user_id`);

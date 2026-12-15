@@ -120,25 +120,50 @@ function ScoreListView:getSoundsphereScore(score_index, score)
 	local grade = grade_images.D
 
 	local score_num = score.score
-	if score_num > 9800 then
-		grade = grade_images.X
-	elseif score_num > 8000 then
-		grade = grade_images.S
-	elseif score_num > 7000 then
-		grade = grade_images.A
-	elseif score_num > 6000 then
-		grade = grade_images.B
-	elseif score_num > 5000 then
-		grade = grade_images.C
+	if score.judged_accuracy and score.timings then
+		local g = Scoring.getGrade(score.timings.name, score.judged_accuracy)
+		if score.timings.name ~= "osuod" then
+			g = Scoring.convertGradeToOsu(g)
+		end
+		if g and grade_images[g] then
+			grade = grade_images[g]
+		end
+	elseif score.normal_score then
+		local n = score.normal_score
+		if n > 9800 then
+			grade = grade_images.X
+		elseif n > 8000 then
+			grade = grade_images.S
+		elseif n > 7000 then
+			grade = grade_images.A
+		elseif n > 6000 then
+			grade = grade_images.B
+		elseif n > 5000 then
+			grade = grade_images.C
+		end
 	end
 
 	local improvement = "-"
 	local next_score = self.items[score_index + 1] ---@type table?
-	if next_score then
+	if next_score and score_num and next_score.score then
 		local d = score_num - next_score.score
 		if d > 0 then
 			improvement = ("+%i"):format(d)
 		end
+	end
+
+	local score_text
+	if score_num then
+		score_text = ("Score: %s (%ix)"):format(commaValue(math_util.round(score_num, 1)), score.max_combo)
+	else
+		score_text = ("Score: - (%ix)"):format(score.max_combo)
+	end
+
+	local accuracy_text
+	if score.judged_accuracy then
+		accuracy_text = ("%0.02f%%"):format(score.judged_accuracy * 100)
+	else
+		accuracy_text = ("%0.02fNS"):format(score.accuracy * 1000)
 	end
 
 	self.scores:addChild(tostring(score_index), ScoreEntryView({
@@ -146,8 +171,8 @@ function ScoreListView:getSoundsphereScore(score_index, score)
 		rank = score_index,
 		gradeImageName = grade,
 		username = score.user_name or self.localNickname,
-		score = ("Score: %s (%ix)"):format(commaValue(math_util.round(score_num, 1)), score.max_combo),
-		accuracy = ("%0.02fNS"):format(score.accuracy * 1000),
+		score = score_text,
+		accuracy = accuracy_text,
 		mods = mods_line,
 		improvement = improvement,
 		slideInDelay = self.panelSlideInDelay * (score_index - 1),

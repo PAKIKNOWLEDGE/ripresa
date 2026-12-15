@@ -34,7 +34,7 @@ function View:transitIn()
 	flux.to(self, 0.8, { scaleX = 1, scaleY = 1}):ease("cubicout")
 end
 
-function View:quit()
+function View:quit(aborted)
 	love.keyboard.setKeyRepeat(true)
 	self.uiLayer.pause:quit()
 
@@ -62,10 +62,10 @@ function View:quit()
 		if preview_audio then
 			preview_audio:setVolume(volume)
 		end
-		self.gameplayApi:stop()
+		self.gameplayApi:stop(aborted)
 	end
 
-	if self.gameplayApi:hasResult() and self.gameplayApi.shouldShowResult then
+	if not aborted and self.gameplayApi:hasResult() and self.gameplayApi.shouldShowResult then
 		self:transitOut({
 			time = 0.27,
 			onComplete = function ()
@@ -219,7 +219,7 @@ function View:keyPressed(event)
 	local shift = love.keyboard.isScancodeDown("lshift") or love.keyboard.isScancodeDown("rshift")
 
 	if key == keybinds.pause and shift then
-		self:quit()
+		self:quit(true)
 		return true
 	elseif key == keybinds.skipIntro and not self.introSkipped then
 		if self.gameplayApi:canSkipIntro() then

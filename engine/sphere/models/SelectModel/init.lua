@@ -98,6 +98,22 @@ function SelectModel:updateSetItems()
 
 	self.cacheModel.chartviewsRepo:queryAsync(params)
 	self.noteChartSetLibrary:updateItems()
+
+	local select_config = self.configModel.configs.select
+	local searching = (select_config.filterString and select_config.filterString ~= "") or (select_config.lampString and select_config.lampString ~= "")
+	if searching then
+		local repo = self.cacheModel.chartviewsRepo
+		local ids = {}
+		for i = 0, repo.chartviews_count - 1 do
+			local id = repo.chartviews[i].chartfile_set_id
+			if id then
+				ids[id] = true
+			end
+		end
+		self.collectionLibrary:setSearchFilter(ids)
+	else
+		self.collectionLibrary:setSearchFilter(nil)
+	end
 end
 
 ---@param hash string

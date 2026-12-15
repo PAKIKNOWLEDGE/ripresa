@@ -135,66 +135,7 @@ function View:keyPressed(event)
 		self.scene:addChild("videoExporterModal", VideoExporterModal({
 			z = 0.5
 		}))
-	elseif event[2] == "right" then
-		self:changeJudge(1)
-	elseif event[2] == "left" then
-		self:changeJudge(-1)
-	elseif event[2] == "up" then
-		self:changeScoreSystem(-1)
-	elseif event[2] == "down" then
-		self:changeScoreSystem(1)
 	end
-end
-
-function View:changeScoreSystem(direction)
-	self.displayInfo:switchScoreSystem(direction)
-	self:scoreSystemChanged()
-end
-
----@param direction number
-function View:changeJudge(direction)
-	self.displayInfo:switchJudgeNum(direction)
-	self:scoreSystemChanged()
-end
-
-function View:scoreSystemChanged()
-	local di = self.displayInfo
-	self.marvelous:setValue(di.marvelous)
-	self.perfect:setValue(di.perfect)
-	self.miss:setValue(di.miss)
-
-	---@param ranking_element osu.ui.ResultView.RankingElement
-	---@param value number?
-	local function setValue(ranking_element, value)
-		if value then
-			ranking_element:setValue(value)
-			ranking_element:fade(1)
-		else
-			ranking_element:fade(0)
-		end
-	end
-
-	setValue(self.great, di.great)
-	setValue(self.good, di.good)
-	setValue(self.bad, di.bad)
-	setValue(self.accuracy, di.accuracy and di.accuracy * 100 or nil)
-
-	if self.scoreTween then
-		self.scoreTween:stop()
-	end
-	---@type table
-	self.scoreTween = flux.to(self.score, 0.3, { displayValue = di.score }):ease("cubicout"):onupdate(function()
-		self.score:setText((self.displayInfo.scoreFormat):format(self.score.displayValue))
-	end)
-
-	if self.judgeNameLabel then
-		self.judgeNameLabel:replaceText(di.judgeName)
-		self.judgeNameBg.width = self.judgeNameLabel:getWidth() + 10
-	else
-		self.scene.notification:show(di.judgeName)
-	end
-
-	self.grade:switchTo(di.grade)
 end
 
 function View:mousePressed()
@@ -337,12 +278,19 @@ function View:load(score_loaded)
 	local pa = self.playAnimations
 
 	self.scoreTween = flux.to(self.score, 1, { displayValue = display_info.score }):ease("cubicout"):onupdate(function()
-		self.score:setText((self.displayInfo.scoreFormat):format(self.score.displayValue))
+		if self.displayInfo.hasScore then
+			self.score:setText((self.displayInfo.scoreFormat):format(self.score.displayValue))
+		end
 	end)
 
 	if not pa then
 		self.score.displayValue = display_info.score
 		self.scoreTween:stop()
+	end
+
+	if not display_info.hasScore then
+		self.score:setText("")
+	elseif not pa then
 		self.score:setText((self.displayInfo.scoreFormat):format(display_info.score))
 	end
 
@@ -609,7 +557,7 @@ function View:load(score_loaded)
 		addModIcon(assets:loadImage("selection-mode-halftime"))
 	end
 
-	if judge_name:find("osu!mania") then
+	if display_info.subtimings and display_info.subtimings.name == "scorev" and display_info.subtimings.data == 2 then
 		addModIcon(assets:loadImage("selection-mod-scorev2"))
 	end
 
@@ -781,10 +729,9 @@ function View:load(score_loaded)
 		self:addStat("spam", -114, "Spam", ("%ix\n%i%%"):format(display_info.spam, display_info.spamPercent * 100))
 	end
 
-	self:addStat("normalScore", -(114 * 2), "NS", ("%0.02f"):format(display_info.normalScore * 1000))
-	self:addStat("mean", -(114 * 3), "Mean", ("%0.02fms"):format(display_info.mean * 1000))
+	self:addStat("mean", -(114 * 2), "Mean", ("%0.02fms"):format(display_info.mean * 1000))
 
-	self:addStat("keyMode", -(114 * 4), "Key Mode", display_info.keyMode)
+	self:addStat("keyMode", -(114 * 3), "Key Mode", display_info.keyMode)
 	self.statTable:autoSize()
 
 	self.msdTable = area:addChild("msdTable", Component({

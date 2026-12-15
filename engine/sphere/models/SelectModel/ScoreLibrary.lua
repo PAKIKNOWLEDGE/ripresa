@@ -27,8 +27,11 @@ end
 ---@return table
 function ScoreLibrary:filterScores(scores)
 	for _, score in ipairs(scores) do
-		local s = erfunc.erf(0.032 / (score.accuracy * math.sqrt(2)))
-		score.score = s * 10000
+		score.score = score.judged_score
+		if not score.judged_accuracy then
+			local s = erfunc.erf(0.032 / (score.accuracy * math.sqrt(2)))
+			score.normal_score = s * 10000
+		end
 	end
 
 	local filters = self.configModel.configs.filters.score

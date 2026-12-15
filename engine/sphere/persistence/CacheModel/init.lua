@@ -27,6 +27,17 @@ function CacheModel:new(difficultyModel)
 		return data
 	end})
 
+	migrations[8] = function(db)
+		local data = love.filesystem.read("sphere/persistence/CacheModel/migrate8.sql")
+		db:exec(data)
+		local ok, items = pcall(love.filesystem.getDirectoryItems, "userdata/replays")
+		if ok then
+			for _, name in ipairs(items) do
+				love.filesystem.remove("userdata/replays/" .. name)
+			end
+		end
+	end
+
 	self.gdb = GameDatabase(migrations)
 
 	self.chartsRepo = ChartsRepo(self.gdb.models)

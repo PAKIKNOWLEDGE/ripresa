@@ -34,12 +34,12 @@ function Gameplay:start()
 	self.paused = false
 end
 
-function Gameplay:stop()
+function Gameplay:stop(aborted)
 	if not self.loaded then
 		print("Gameplay already stopped")
 		return
 	end
-	self.game.gameplayController:unload()
+	self.game.gameplayController:unload(aborted)
 	self.game.rhythmModel.observable:remove(self.sequenceView)
 	self.sequenceView:unload()
 	self.loaded = false

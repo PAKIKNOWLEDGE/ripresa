@@ -244,6 +244,16 @@ function ChartsRepo:updateChartplay(chartplay)
 	return self.models.chartplays:update(chartplay, {id = assert(chartplay.id)})[1]
 end
 
+---@param id integer
+---@return sea.Chartplay?
+function ChartsRepo:deleteChartplay(id)
+	return self.models.chartplays:delete({id = assert(id)})[1]
+end
+
+function ChartsRepo:deleteChartplays()
+	return self.models.chartplays:delete()
+end
+
 ---@param computed_at integer
 ---@param state sea.ComputeState
 ---@return integer

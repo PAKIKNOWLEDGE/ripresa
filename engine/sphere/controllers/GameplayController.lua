@@ -193,6 +193,7 @@ function GameplayController:setReplayBaseTimings(timings)
 	replayBase.timings = timings
 	replayBase.subtimings = subtimings
 	replayBase.timing_values = assert(TimingValuesFactory:get(timings, subtimings))
+	replayBase.timing_values.nearest = replayBase.nearest
 end
 
 function GameplayController:actualizeReplayBaseTimings()
@@ -224,16 +225,21 @@ function GameplayController:getImporterSettings()
 	}
 end
 
-function GameplayController:unload()
+function GameplayController:unload(aborted)
 	self.loaded = false
+
+	local rhythmModel = self.rhythmModel
+	local timeEngine = rhythmModel.timeEngine
+	local finished = timeEngine.currentTime >= timeEngine.maxTime
+	local hp = rhythmModel.scoreEngine and rhythmModel.scoreEngine.scores.hp
+	local failed = hp and hp:isFailed() or false
 
 	self:skip()
 
-	if self:hasResult() then
+	if (finished or failed) and self:hasResult() then
 		self:saveScore()
 	end
 
-	local rhythmModel = self.rhythmModel
 	rhythmModel:unloadAllEngines()
 	rhythmModel.inputManager:setMode("external")
 	self.replayModel:setMode("record")

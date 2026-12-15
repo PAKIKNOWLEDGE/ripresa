@@ -176,6 +176,58 @@ function Select:getScores()
 	return self.selectModel.scoreLibrary.items
 end
 
+---@return sea.Chartplay?
+function Select:getSelectedScore()
+	return self.selectModel.scoreItem
+end
+
+---@param id integer
+function Select:deleteScore(id)
+	local repo = self.game.cacheModel.chartsRepo
+	local chartplay = repo:getChartplay(id)
+	if not chartplay then
+		return
+	end
+
+	if chartplay.replay_hash then
+		love.filesystem.remove("userdata/replays/" .. chartplay.replay_hash)
+	end
+
+	repo:deleteChartplay(id)
+
+	local config = self.configs.select
+	if config.chartplay_id == id then
+		config.chartplay_id = nil
+	end
+	if config.select_chartplay_id == id then
+		config.select_chartplay_id = nil
+	end
+
+	self.selectModel:pullScore()
+	self.selectModel:debouncePullNoteChartSet()
+end
+
+function Select:deleteAllScores()
+	local repo = self.game.cacheModel.chartsRepo
+	local chartplays = repo:getChartplays()
+
+	for _, chartplay in ipairs(chartplays) do
+		if chartplay.replay_hash then
+			love.filesystem.remove("userdata/replays/" .. chartplay.replay_hash)
+		end
+	end
+
+	repo:deleteChartplays()
+
+	local config = self.configs.select
+	config.chartplay_id = nil
+	config.select_chartplay_id = nil
+
+	self.selectModel.scoreItem = nil
+	self.selectModel:pullScore()
+	self.selectModel:debouncePullNoteChartSet()
+end
+
 function Select:playPreview()
 	self.game.previewModel:loadPreview()
 end

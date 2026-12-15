@@ -153,6 +153,7 @@ function ResultController:setReplayBaseTimings(timings)
 	replayBase.timings = timings
 	replayBase.subtimings = subtimings
 	replayBase.timing_values = assert(TimingValuesFactory:get(timings, subtimings))
+	replayBase.timing_values.nearest = replayBase.nearest
 end
 
 function ResultController:actualizeReplayBaseTimings()

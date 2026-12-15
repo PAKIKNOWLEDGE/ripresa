@@ -61,9 +61,12 @@ function CollectionLibrary:getTree(locations_in_collections)
 
 	local chartfilesRepo = self.cacheModel.chartfilesRepo
 	local locationsRepo = self.cacheModel.locationsRepo
+	local filter = self.filter_set_ids
 	if not locations_in_collections then
 		for _, chartfile_set in ipairs(chartfilesRepo:selectChartfileSets()) do
-			process_chartfile_set(chartfile_set.dir, tree)
+			if not filter or filter[chartfile_set.id] then
+				process_chartfile_set(chartfile_set.dir, tree)
+			end
 		end
 	else
 		local locations = locationsRepo:selectLocations()
@@ -80,7 +83,9 @@ function CollectionLibrary:getTree(locations_in_collections)
 			}
 			table.insert(tree.items, subtree)
 			for _, chartfile_set in ipairs(chartfilesRepo:selectChartfileSetsAtLocation(location.id)) do
-				process_chartfile_set(chartfile_set.dir, subtree, location.id)
+				if not filter or filter[chartfile_set.id] then
+					process_chartfile_set(chartfile_set.dir, subtree, location.id)
+				end
 			end
 		end
 	end
@@ -95,13 +100,48 @@ function CollectionLibrary:enter()
 	end
 end
 
----@param locations_in_collections boolean
-function CollectionLibrary:load(locations_in_collections)
-	local tree = self:getTree(locations_in_collections)
-
-	self.locations_in_collections = locations_in_collections
+function CollectionLibrary:rebuild()
+	local tree = self:getTree(self.locations_in_collections)
 	self.root_tree = tree
 	self.tree = tree
+end
+
+---@param locations_in_collections boolean
+function CollectionLibrary:load(locations_in_collections)
+	self.locations_in_collections = locations_in_collections
+	self.filter_set_ids = nil
+	self:rebuild()
+end
+
+---@param set_ids table? set of chartfile_set ids that matched the search, or nil to clear
+function CollectionLibrary:setSearchFilter(set_ids)
+	if not set_ids and not self.filter_set_ids then
+		return
+	end
+
+	local selected_item = self.tree and self.tree.items[self.tree.selected]
+	local old_path = selected_item and selected_item.path
+	local old_location_id = selected_item and selected_item.location_id
+
+	if set_ids then
+		if not self.filter_set_ids then
+			self.saved_path = old_path
+			self.saved_location_id = old_location_id
+		end
+		self.filter_set_ids = set_ids
+		self:rebuild()
+		if old_path then
+			self:setPath(old_path, old_location_id)
+		end
+	else
+		self.filter_set_ids = nil
+		self:rebuild()
+		if self.saved_path then
+			self:setPath(self.saved_path, self.saved_location_id)
+		end
+		self.saved_path = nil
+		self.saved_location_id = nil
+	end
 end
 
 function CollectionLibrary:setPath(path, location_id)
