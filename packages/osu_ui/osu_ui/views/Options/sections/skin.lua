@@ -8,16 +8,20 @@ local function formatSkinName(v, input_mode)
 	end
 
 	local k = Format.inputMode(tostring(input_mode))
-	local name = ("[%s] %s"):format(k, v.name)
-	if not name then
-		return "??"
+	local name = tostring(v.name or "Unknown")
+	-- osu! skins show their folder name (same names as the "UI Skin" list);
+	-- Lua skins keep their declared name.
+	local folder = v.dir_label
+	if folder and folder ~= "" and not (v.file_name and v.file_name:lower():find("%.lua$")) then
+		name = folder
 	end
-	local len = name:len()
+	local label = ("[%s] %s"):format(k, name)
+	local len = label:len()
 	if len > 38 then
-		return utf8validate(name:sub(1, 38), ".") .. ".."
+		return utf8validate(label:sub(1, 38), ".") .. ".."
 	end
 
-	return name
+	return label
 end
 
 ---@param section osu.ui.OptionsSection
@@ -37,7 +41,9 @@ return function(section)
 		local current_input_mode = select_api:getCurrentInputMode()
 
 		function group:update()
-			if select_api:getCurrentInputMode() ~= current_input_mode then
+			local im = select_api:getCurrentInputMode()
+			if im ~= current_input_mode then
+				current_input_mode = im
 				group:reload()
 				section.options:recalcPositions()
 			end
@@ -45,19 +51,19 @@ return function(section)
 
 		if select_api:notechartExists() then
 			local str_im = tostring(current_input_mode)
-			local selected_note_skin = select_api:getNoteSkin(str_im)
 			local skins = select_api:getNoteSkinInfos(str_im)
+			local selected_skin_info = select_api:getNoteSkinInfo(str_im)
 
 			group:combo({
 				label = text.Options_SkinSelect,
 				items = skins,
 				getValue = function()
-					return selected_note_skin
+					return selected_skin_info
 				end,
 				setValue = function(index)
 					local skin = skins[index]
 					select_api:setNoteSkin(str_im, skin:getPath())
-					selected_note_skin = select_api:getNoteSkin(str_im)
+					selected_skin_info = select_api:getNoteSkinInfo(str_im)
 				end,
 				format = function(v)
 					return formatSkinName(v, str_im)

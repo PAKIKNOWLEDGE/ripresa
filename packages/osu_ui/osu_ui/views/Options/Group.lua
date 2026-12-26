@@ -110,7 +110,17 @@ function Group:canAdd(text)
 	if self.search == "" then
 		return true
 	end
-	return text:lower():find(self.search:lower()) ~= nil
+	local search = self.search:lower()
+	-- Match group/section titles too: typing a heading ("layout", "graphics")
+	-- should reveal its options even when no item label repeats the word.
+	if self.name and self.name:lower():find(search, 1, true) then
+		return true
+	end
+	if self.section and self.section.name and self.section.name:lower():find(search, 1, true) then
+		return true
+	end
+	-- plain = true: user input is literal text, not a Lua pattern ("[" crashes).
+	return tostring(text):lower():find(search, 1, true) ~= nil
 end
 
 ---@param params { label: string, value: string?, password: boolean? }

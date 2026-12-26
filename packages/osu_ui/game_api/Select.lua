@@ -402,6 +402,12 @@ function Select:getNoteSkin(input_mode)
 end
 
 ---@param input_mode string
+---@return sphere.SkinInfo?
+function Select:getNoteSkinInfo(input_mode)
+	return self.game.noteSkinModel:getSkinInfo(input_mode)
+end
+
+---@param input_mode string
 ---@return table
 function Select:getNoteSkinInfos(input_mode)
 	return self.game.noteSkinModel:getSkinInfos(input_mode)

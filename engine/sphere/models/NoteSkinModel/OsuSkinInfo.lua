@@ -11,16 +11,35 @@ local OsuSkinInfo = SkinInfo + {}
 
 function OsuSkinInfo:load()
 	local content = love.filesystem.read(self:getPath())
+	if not content then
+		self.name = "Unknown"
+		self.keys_set = {}
+		return
+	end
 	content = utf8validate(content)
 	local skinini = OsuNoteSkin:parseSkinIni(content)
 
 	self.name = skinini.General.Name
+	-- Key counts this skin.ini configures. A skin without any [Mania] Keys
+	-- block (e.g. an osu!standard skin) stays listed for every key mode and
+	-- falls back to the default layout.
+	self.keys_set = {}
+	for _, mania in ipairs(skinini.Mania) do
+		local keys = tonumber(mania.Keys)
+		if keys then
+			self.keys_set[keys] = true
+		end
+	end
 end
 
 ---@param inputMode string
 ---@return boolean
 function OsuSkinInfo:matchInput(inputMode)
-	return true
+	if next(self.keys_set) == nil then
+		return true
+	end
+	local columns = InputMode(inputMode):getColumns()
+	return self.keys_set[columns] == true
 end
 
 ---@param sprites_repo sphere.OsuSpriteRepo?

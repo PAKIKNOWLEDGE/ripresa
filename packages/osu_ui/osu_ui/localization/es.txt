@@ -150,7 +150,7 @@ Options_Audio_Offset=Ajuste de offset
 Options_Audio_ChartFormatOffsets=Ajuste de Offset para distintos tipos de mapas
 OptionsOffsetWizard_UniversalOffset=Offset universal:
 
-Options_SkinSelect=Skin actual:
+Options_SkinSelect=Skin de notas actual:
 Options_SkinPreview=Previsualizar Gameplay
 Options_SkinSettings=Abrir configuración de skin
 Options_OpenSkinFolder=Abrir carpeta de skin actual
@@ -181,7 +181,7 @@ Options_Input_ThreadedInput=Entrada en hilos
 Options_Input_TaikoNoteHandler=[DO NOT ENABLE] Taiko note handler
 Options_TabSkin_CustonKey=Presiona la tecla/botón en tu teclado/joystick para la columna correspondiente. Pulsa ESC para regresar.
 Options_Input_Keyboard=Teclado
-Options_OsuManiaLayout=Disposición de teclas en gucci!mania
+Options_OsuManiaLayout=Asignación de teclas
 
 Options_Online_Leaderboard=Leaderboard:
 

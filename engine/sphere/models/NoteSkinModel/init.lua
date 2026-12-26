@@ -23,6 +23,8 @@ NoteSkinModel.path = "userdata/skins"
 
 function NoteSkinModel:load()
 	self.inputMode = nil
+	self.noteSkin = nil
+	self.noteSkin_mode = nil
 	self.config = self.configModel.configs.settings
 
 	local tree = {}
@@ -104,16 +106,29 @@ end
 
 ---@param tree table
 ---@param prefix string?
-function NoteSkinModel:lookupSkins(tree, prefix)
+---@param depth number?
+function NoteSkinModel:lookupSkins(tree, prefix, depth)
+	depth = depth or 0
+
+	-- A skin is a top-level folder under userdata/skins (or a folder inside
+	-- userdata/skins/ignore, which osu_ui lists as "ignore/<name>"). Files
+	-- named skin.ini / *.skin.lua in deeper subfolders are author extras
+	-- (e.g. Sujak_CirclE/123/skin.ini) and must not become separate entries.
+	local is_skin_root = depth == 1
+		or (depth == 2 and prefix ~= nil and prefix:match("^ignore/[^/]+$") ~= nil)
+
 	local found = {}
-	for _, item in ipairs(tree) do
-		if type(item) == "string" and item:lower():find("^.-skin%.%a-$") then
-			local info = self:newSkinInfo(item)
-			if info then
-				info.file_name = item
-				info.dir = path_util.join(self.path, prefix)
-				table.insert(found, info)
-				table.insert(self.skinInfos, info)
+	if is_skin_root then
+		for _, item in ipairs(tree) do
+			if type(item) == "string" and item:lower():find("^.-skin%.%a-$") then
+				local info = self:newSkinInfo(item)
+				if info then
+					info.file_name = item
+					info.dir = path_util.join(self.path, prefix)
+					info.dir_label = prefix
+					table.insert(found, info)
+					table.insert(self.skinInfos, info)
+				end
 			end
 		end
 	end
@@ -130,7 +145,7 @@ function NoteSkinModel:lookupSkins(tree, prefix)
 
 	for _, item in ipairs(tree) do
 		if type(item) == "table" then
-			self:lookupSkins(item, path_util.join(prefix, item.name))
+			self:lookupSkins(item, path_util.join(prefix, item.name), depth + 1)
 		end
 	end
 end
@@ -174,22 +189,29 @@ function NoteSkinModel:getNoteSkin(inputMode)
 	local skinInfos = self:getSkinInfos(inputMode)
 
 	local sel_path = self.config.gameplay["noteskin" .. inputMode]
+	local skinInfo
 	if sel_path then
-		for _, skinInfo in ipairs(skinInfos) do
-			if skinInfo:getPath() == sel_path then
-				if not self.noteSkin or self.noteSkin.path ~= sel_path then
-					self.noteSkin = skinInfo:loadSkin(inputMode)
-				end
-				return self.noteSkin
+		for _, info in ipairs(skinInfos) do
+			if info:getPath() == sel_path then
+				skinInfo = info
+				break
 			end
 		end
 	end
 
-	if #skinInfos ~= 0 then
-		self:setDefaultNoteSkin(inputMode, skinInfos[1]:getPath())
+	if not skinInfo then
+		skinInfo = skinInfos[1]
+		self:setDefaultNoteSkin(inputMode, skinInfo:getPath())
 	end
 
-	self.noteSkin = skinInfos[1]:loadSkin(inputMode)
+	if not self.noteSkin
+		or self.noteSkin.path ~= skinInfo:getPath()
+		or self.noteSkin_mode ~= inputMode
+	then
+		self.noteSkin = skinInfo:loadSkin(inputMode)
+		self.noteSkin_mode = inputMode
+	end
+
 	return self.noteSkin
 end
 
@@ -215,6 +237,7 @@ end
 function NoteSkinModel:loadNoteSkin(inputMode)
 	local skinInfo = self:getSkinInfo(inputMode)
 	self.noteSkin = skinInfo:loadSkin(inputMode)
+	self.noteSkin_mode = inputMode
 	return self.noteSkin
 end
 
