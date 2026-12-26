@@ -402,6 +402,12 @@ function Select:getNoteSkin(input_mode)
 end
 
 ---@param input_mode string
+---@return sphere.SkinInfo?
+function Select:getNoteSkinInfo(input_mode)
+	return self.game.noteSkinModel:getSkinInfo(input_mode)
+end
+
+---@param input_mode string
 ---@return table
 function Select:getNoteSkinInfos(input_mode)
 	return self.game.noteSkinModel:getSkinInfos(input_mode)
@@ -411,6 +417,29 @@ end
 ---@param path string
 function Select:setNoteSkin(input_mode, path)
 	self.game.noteSkinModel:setDefaultNoteSkin(input_mode, path)
+end
+
+---@return string?
+function Select:getChartInputMode()
+	local chartview = self:getChartview()
+	return chartview and chartview.inputmode or nil
+end
+
+---@return string[]
+function Select:getSkinInputModes()
+	local defaults = { "4key", "5key", "6key", "7key", "7key" .. "1scratch", "8key", "9key", "10key", "12key", "14key" }
+	local result, seen = {}, {}
+	local current = self:getChartInputMode()
+	if current and current ~= "" then
+		result[#result + 1] = current
+		seen[current] = true
+	end
+	for _, m in ipairs(defaults) do
+		if not seen[m] then
+			result[#result + 1] = m
+		end
+	end
+	return result
 end
 
 function Select:openChartDirectory()
