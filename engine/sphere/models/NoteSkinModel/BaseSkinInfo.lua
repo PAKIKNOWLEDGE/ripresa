@@ -7,12 +7,6 @@ local BaseSkinInfo = SkinInfo + {}
 
 BaseSkinInfo.name = "base skin"
 
----@param input_mode string
----@return string
-function BaseSkinInfo:getLabel(input_mode)
-	return ("[%s] %s"):format(require("sphere.views.Format").inputMode(input_mode), self.name)
-end
-
 ---@return string
 function BaseSkinInfo:getPath()
 	return "base"

@@ -1,4 +1,24 @@
+local utf8validate = require("utf8validate")
+local Format = require("sphere.views.Format")
 local path_util = require("path_util")
+
+local function formatSkinName(v, input_mode)
+	if not v then -- error in _k.config.lua
+		return "Failed to load skin"
+	end
+
+	local k = Format.inputMode(tostring(input_mode))
+	local name = ("[%s] %s"):format(k, v.name)
+	if not name then
+		return "??"
+	end
+	local len = name:len()
+	if len > 38 then
+		return utf8validate(name:sub(1, 38), ".") .. ".."
+	end
+
+	return name
+end
 
 ---@param section osu.ui.OptionsSection
 return function(section)
@@ -14,49 +34,36 @@ return function(section)
 	local text = scene.localization.text
 
 	section:group(text.Options_TabSkin, function(group)
-		-- Explicit key mode for note skin editing, independent of modifiers or
-		-- which chart happens to be selected. Never reloaded per frame.
-		local str_im = section._noteSkinMode or select_api:getChartInputMode() or "4key"
+		local current_input_mode = select_api:getCurrentInputMode()
 
-		group:combo({
-			label = text.Options_SkinKeyMode or "Key mode:",
-			items = select_api:getSkinInputModes(),
-			getValue = function()
-				return str_im
-			end,
-			setValue = function(index)
-				local items = select_api:getSkinInputModes()
-				section._noteSkinMode = items[index]
+		function group:update()
+			if select_api:getCurrentInputMode() ~= current_input_mode then
 				group:reload()
 				section.options:recalcPositions()
-			end,
-			format = function(v)
-				return tostring(v)
 			end
-		})
+		end
 
-		if select_api:notechartExists() or select_api:getSkinInputModes() then
+		if select_api:notechartExists() then
+			local str_im = tostring(current_input_mode)
+			local selected_note_skin = select_api:getNoteSkin(str_im)
 			local skins = select_api:getNoteSkinInfos(str_im)
-			local selected_info = select_api:getNoteSkinInfo(str_im)
 
 			group:combo({
 				label = text.Options_SkinSelect,
 				items = skins,
 				getValue = function()
-					return selected_info
+					return selected_note_skin
 				end,
 				setValue = function(index)
 					local skin = skins[index]
 					select_api:setNoteSkin(str_im, skin:getPath())
-					selected_info = select_api:getNoteSkinInfo(str_im)
+					selected_note_skin = select_api:getNoteSkin(str_im)
 				end,
 				format = function(v)
-					return v and v.getLabel and v:getLabel(str_im) or "Failed to load skin"
+					return formatSkinName(v, str_im)
 				end
 			})
-		end
 
-		if select_api:notechartExists() then
 			group:button({
 				label = text.Options_SkinPreview,
 				color = { 0.84, 0.38, 0.47, 1 },
@@ -75,24 +82,25 @@ return function(section)
 					end
 				end
 			})
-		end
 
-		group:button({
-			label = text.Options_SkinSettings,
-			onClick = function()
-				scene.notification:show("Not implemented")
-			end
-		})
-
-		group:button({
-			label = text.Options_OpenSkinFolder,
-			onClick = function ()
-				local path = settings.gameplay[("noteskin%s"):format(str_im)]
-				if path and type(path) == "string" then
-					love.system.openURL(path_util.join(love.filesystem.getSource(), path:match("^(.*/)")))
+			group:button({
+				label = text.Options_SkinSettings,
+				onClick = function()
+					scene.notification:show("Not implemented")
 				end
-			end
-		})
+			})
+
+			group:button({
+				label = text.Options_OpenSkinFolder,
+				onClick = function ()
+					local im = select_api:getCurrentInputMode()
+					local path = settings.gameplay[("noteskin%s"):format(tostring(im))]
+					if path and type(path) == "string" then
+						love.system.openURL(path_util.join(love.filesystem.getSource(), path:match("^(.*/)")))
+					end
+				end
+			})
+		end
 
 		group:slider({
 			label = text.Options_LongNoteShortening,

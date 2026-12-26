@@ -11,36 +11,17 @@ local OsuSkinInfo = SkinInfo + {}
 
 function OsuSkinInfo:load()
 	local content = love.filesystem.read(self:getPath())
-	if not content then
-		self.name = "Unknown"
-		return
-	end
 	content = utf8validate(content)
 	local skinini = OsuNoteSkin:parseSkinIni(content)
 
 	self.name = skinini.General.Name
-	self.keys_set = {}
-	for _, mania in ipairs(skinini.Mania or {}) do
-		local keys = tonumber(mania.Keys)
-		if keys and mania.ColumnWidth then
-			self.keys_set[keys] = true
-		end
-	end
 end
 
 ---@param inputMode string
 ---@return boolean
 function OsuSkinInfo:matchInput(inputMode)
-	-- Only list a skin for key modes it actually configures (a pure osu skin
-	-- has no [Mania] sections; partial skins such as 4K-only must not be
-	-- offered under 7K and then fall back to an empty default table).
-	local columns = InputMode(inputMode):getColumns()
-	if self.keys_set == nil then
-		return true
-	end
-	return self.keys_set[columns] == true
+	return true
 end
-
 
 ---@param sprites_repo sphere.OsuSpriteRepo?
 function OsuSkinInfo:setDefaultSpritesRepo(sprites_repo)

@@ -110,7 +110,7 @@ function Group:canAdd(text)
 	if self.search == "" then
 		return true
 	end
-	return text:lower():find(self.search:lower(), 1, true) ~= nil
+	return text:lower():find(self.search:lower()) ~= nil
 end
 
 ---@param params { label: string, value: string?, password: boolean? }

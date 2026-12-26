@@ -822,25 +822,11 @@ end
 
 ---@param keys number
 function OsuNoteSkin:setKeys(keys)
-	local best, best_dist
 	for _, mania in ipairs(self.skinini.Mania) do
-		local k = tonumber(mania.Keys)
-		if k and mania.ColumnWidth then
-			if k == keys then
-				self.mania = mania
-				return
-			end
-			local dist = math.abs(k - keys)
-			if not best_dist or dist < best_dist then
-				best, best_dist = mania, dist
-			end
+		if tonumber(mania.Keys) == keys then
+			self.mania = mania
+			return
 		end
-	end
-	-- No exact [Mania] Keys block: reuse the closest configured block rather
-	-- than an empty {Keys=keys} table (which zeroes layout/image config).
-	if best then
-		self.mania = best
-		return
 	end
 	self.mania = {Keys = keys}
 end

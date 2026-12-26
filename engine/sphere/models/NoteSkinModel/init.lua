@@ -23,7 +23,6 @@ NoteSkinModel.path = "userdata/skins"
 
 function NoteSkinModel:load()
 	self.inputMode = nil
-	self.noteSkin = nil
 	self.config = self.configModel.configs.settings
 
 	local tree = {}
@@ -32,10 +31,9 @@ function NoteSkinModel:load()
 	self:loadOsuSpritesRepo()
 
 	self.skinInfos = {}
-	self:lookupSkins(tree, nil, true)
+	self:lookupSkins(tree)
 
 	self:loadSkins()
-	self:markDuplicateNames()
 end
 
 ---@param tree table
@@ -106,24 +104,14 @@ end
 
 ---@param tree table
 ---@param prefix string?
----@param is_root boolean?
-function NoteSkinModel:lookupSkins(tree, prefix, is_root)
-	-- A skin is a root folder holding skin.ini / skin.lua. Sub-folder inis are
-	-- author drafts or extras (e.g. Sujak_CirclE/123/skin.ini with no textures
-	-- of its own) and must not be listed as separate skins. Lua skins
-	-- (*.skin.lua) are still discovered recursively, matching by inputMode.
+function NoteSkinModel:lookupSkins(tree, prefix)
 	local found = {}
 	for _, item in ipairs(tree) do
-		local litem = type(item) == "string" and item:lower() or ""
-		local is_lua_skin = litem:find("%.skin%.lua$") ~= nil
-		local is_root_ini = is_root and litem == "skin.ini"
-		if is_lua_skin or is_root_ini then
+		if type(item) == "string" and item:lower():find("^.-skin%.%a-$") then
 			local info = self:newSkinInfo(item)
 			if info then
 				info.file_name = item
 				info.dir = path_util.join(self.path, prefix)
-				info.rel_dir = prefix or ""
-				info.dir_label = (prefix or ""):match("^[^/]+") or ""
 				table.insert(found, info)
 				table.insert(self.skinInfos, info)
 			end
@@ -142,21 +130,8 @@ function NoteSkinModel:lookupSkins(tree, prefix, is_root)
 
 	for _, item in ipairs(tree) do
 		if type(item) == "table" then
-			self:lookupSkins(item, path_util.join(prefix, item.name), false)
+			self:lookupSkins(item, path_util.join(prefix, item.name))
 		end
-	end
-end
-
----Mark skins sharing the same display Name so the UI can disambiguate them.
-function NoteSkinModel:markDuplicateNames()
-	local counts = {}
-	for _, info in ipairs(self.skinInfos) do
-		local name = info.name or info.file_name or ""
-		counts[name] = (counts[name] or 0) + 1
-	end
-	for _, info in ipairs(self.skinInfos) do
-		local name = info.name or info.file_name or ""
-		info.duplicate_name = (counts[name] or 0) > 1
 	end
 end
 
@@ -191,7 +166,6 @@ end
 ---@param path string
 function NoteSkinModel:setDefaultNoteSkin(inputMode, path)
 	self.config.gameplay["noteskin" .. inputMode] = path
-	self.noteSkin = nil
 end
 
 ---@param inputMode string
@@ -200,67 +174,48 @@ function NoteSkinModel:getNoteSkin(inputMode)
 	local skinInfos = self:getSkinInfos(inputMode)
 
 	local sel_path = self.config.gameplay["noteskin" .. inputMode]
-	local skinInfo = self:findSkinInfo(inputMode, sel_path) or skinInfos[1]
-	if not skinInfo then
-		return nil
-	end
-	self:setDefaultNoteSkin(inputMode, skinInfo:getPath())
-	return self:loadSkinCached(inputMode, skinInfo)
-end
-
----@param inputMode string
----@return sphere.SkinInfo?
-function NoteSkinModel:getSkinInfo(inputMode)
-	local skinInfos = self:getSkinInfos(inputMode)
-	local sel_path = self.config.gameplay["noteskin" .. inputMode]
-	return self:findSkinInfo(inputMode, sel_path) or skinInfos[1]
-end
-
----@param inputMode string
----@param sel_path string?
----@return sphere.SkinInfo?
-function NoteSkinModel:findSkinInfo(inputMode, sel_path)
-	if not sel_path then
-		return
-	end
-	for _, skinInfo in ipairs(self:getSkinInfos(inputMode)) do
-		if skinInfo:getPath() == sel_path then
-			return skinInfo
+	if sel_path then
+		for _, skinInfo in ipairs(skinInfos) do
+			if skinInfo:getPath() == sel_path then
+				if not self.noteSkin or self.noteSkin.path ~= sel_path then
+					self.noteSkin = skinInfo:loadSkin(inputMode)
+				end
+				return self.noteSkin
+			end
 		end
 	end
+
+	if #skinInfos ~= 0 then
+		self:setDefaultNoteSkin(inputMode, skinInfos[1]:getPath())
+	end
+
+	self.noteSkin = skinInfos[1]:loadSkin(inputMode)
+	return self.noteSkin
 end
 
 ---@param inputMode string
----@param skinInfo sphere.SkinInfo
----@return sphere.NoteSkin?
-function NoteSkinModel:loadSkinCached(inputMode, skinInfo)
-	local path = skinInfo:getPath()
-	if self.noteSkin and self.noteSkin_path == path and self.noteSkin_mode == inputMode then
-		return self.noteSkin
+---@return sphere.SkinInfo
+function NoteSkinModel:getSkinInfo(inputMode)
+	local skinInfos = self:getSkinInfos(inputMode)
+
+	local sel_path = self.config.gameplay["noteskin" .. inputMode]
+	if sel_path then
+		for _, skinInfo in ipairs(skinInfos) do
+			if skinInfo:getPath() == sel_path then
+				return skinInfo
+			end
+		end
 	end
-	local noteSkin = skinInfo:loadSkin(inputMode)
-	if noteSkin then
-		self.noteSkin = noteSkin
-		self.noteSkin_path = path
-		self.noteSkin_mode = inputMode
-	end
-	return noteSkin
+
+	return skinInfos[1]
 end
 
 ---@param inputMode string
----@return sphere.NoteSkin?
+---@return sphere.NoteSkin
 function NoteSkinModel:loadNoteSkin(inputMode)
 	local skinInfo = self:getSkinInfo(inputMode)
-	if not skinInfo then
-		return BaseSkinInfo():loadSkin(inputMode)
-	end
-	-- Gameplay/editor views read noteSkinModel.noteSkin directly; keep it in
-	-- sync with path+mode so the preview cache cannot mix key modes.
-	local noteSkin = skinInfo:loadSkin(inputMode) or BaseSkinInfo():loadSkin(inputMode)
-	self.noteSkin = noteSkin
-	self.noteSkin_path = noteSkin.path
-	self.noteSkin_mode = inputMode
-	return noteSkin
+	self.noteSkin = skinInfo:loadSkin(inputMode)
+	return self.noteSkin
 end
 
 return NoteSkinModel

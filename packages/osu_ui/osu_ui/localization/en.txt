@@ -75,7 +75,7 @@ Options_Graphics_FrameLimiter=Frame limiter:
 Options_Graphics_FrameLimiter_Unlim=Unlimited FPS
 Options_Graphics_FpsCounter=Show FPS counter
 
-Options_Graphics_ScreenResolution=Display
+Options_Graphics_ScreenResolution=Layout
 Options_Graphics_SelectResolution=Resolution:
 Options_Graphics_Fullscreen=Fullscreen mode
 Options_Graphics_FullscreenType=Fullscreen type
@@ -150,7 +150,7 @@ Options_Audio_Offset=Offset Adjustment
 Options_Audio_ChartFormatOffsets=Offset adjustment for chart formats
 OptionsOffsetWizard_UniversalOffset=Universal offset:
 
-Options_SkinSelect=Note skin:
+Options_SkinSelect=Current skin:
 Options_SkinPreview=Preview gameplay
 Options_SkinSettings=Change skin settings
 Options_OpenSkinFolder=Open current skin folder
@@ -181,8 +181,7 @@ Options_Input_ThreadedInput=Threaded input
 Options_Input_TaikoNoteHandler=[DO NOT ENABLE] Taiko note handler
 Options_TabSkin_CustonKey=Press the key/button on your keyboard/joystick for the corresponding column. Hit ESC to go back.
 Options_Input_Keyboard=Keyboard
-Options_OsuManiaLayout=Key bindings
-Options_SkinKeyMode=Editing skin for key mode
+Options_OsuManiaLayout=gucci!mania layout
 
 Options_Online_Leaderboard=Leaderboard:
 
