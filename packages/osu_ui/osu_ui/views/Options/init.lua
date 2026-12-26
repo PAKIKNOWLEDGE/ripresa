@@ -73,12 +73,6 @@ function Options:searchUpdated()
 	local new_tree = self:buildTree()
 	new_tree:build()
 
-	if #new_tree.childrenOrder == 0 then
-		self.search = text_input.removeChar(self.search)
-		self.panel:removeChild("newTree")
-		return
-	end
-
 	self.panel:scrollToPosition(0, 0)
 	self.koolRectangleHoverTargetY = -1000
 	self.koolRectangle.alpha = 0
@@ -87,6 +81,7 @@ function Options:searchUpdated()
 	self.tree = new_tree
 	self:recalcPositions()
 	self:addTabs()
+	self.panel.scrollLimit = self.tree:getHeight()
 
 	local label = self.children.searchLabel
 	---@cast label osu.ui.Label
@@ -100,6 +95,11 @@ function Options:searchUpdated()
 	end
 
 	label:replaceText(self.searchFormat)
+
+	local no_results = self.children.noResults
+	if no_results then
+		no_results.alpha = (#new_tree.childrenOrder == 0 and self.search ~= "") and 1 or 0
+	end
 end
 
 function Options:newSection(id, name, icon, build_function)
@@ -288,6 +288,17 @@ function Options:load()
 				this.y = 20
 			end
 		end
+	}))
+
+	self:addChild("noResults", Label({
+		x = self.tabsContrainerWidth, y = 320,
+		boxWidth = panel.width,
+		alignX = "center",
+		text = self.text.Options_NoResults or "No results",
+		font = fonts:loadFont("Regular", 22),
+		color = { 1, 1, 1, 0.6 },
+		alpha = 0,
+		z = 0.6,
 	}))
 
 	if osu_cfg.graphics.blur then

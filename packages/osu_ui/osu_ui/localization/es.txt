@@ -150,6 +150,7 @@ Options_Audio_Offset=Ajuste de offset
 Options_Audio_ChartFormatOffsets=Ajuste de Offset para distintos tipos de mapas
 OptionsOffsetWizard_UniversalOffset=Offset universal:
 
+Options_NoResults=Sin resultados
 Options_SkinSelect=Skin de notas actual:
 Options_SkinPreview=Previsualizar Gameplay
 Options_SkinSettings=Abrir configuración de skin

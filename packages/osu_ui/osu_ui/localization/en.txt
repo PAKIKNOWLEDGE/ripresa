@@ -150,6 +150,7 @@ Options_Audio_Offset=Offset Adjustment
 Options_Audio_ChartFormatOffsets=Offset adjustment for chart formats
 OptionsOffsetWizard_UniversalOffset=Universal offset:
 
+Options_NoResults=No results
 Options_SkinSelect=Current note skin:
 Options_SkinPreview=Preview gameplay
 Options_SkinSettings=Change skin settings
