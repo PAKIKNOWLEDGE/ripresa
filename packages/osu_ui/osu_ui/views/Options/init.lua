@@ -46,17 +46,8 @@ function Options:fade(target_value)
 		self.alpha = 0.01
 		self.disabled = false
 		self.handleEvents = true
-		-- The search box listens to love.textinput; SDL only delivers those
-		-- while text input is active. SelectView enables it, MainMenu does not,
-		-- so opening Settings from the main menu used to leave search dead.
-		if love.keyboard and love.keyboard.setTextInput then
-			love.keyboard.setTextInput(true)
-		end
 	elseif target_value == 0 then
 		self.handleEvents = false
-		if love.keyboard and love.keyboard.setTextInput then
-			love.keyboard.setTextInput(false)
-		end
 	end
 end
 
@@ -75,17 +66,6 @@ function Options:update(dt)
 	self.width = (self.panelWidth + self.tabsContrainerWidth) * self.alpha
 	if self.alpha == 0 then
 		self.disabled = true
-	end
-	-- SDL3 stops text input when the window loses focus; re-arm while open.
-	if self.state ~= "closed" and self.handleEvents and love.window.hasFocus()
-		and love.keyboard.hasTextInput and not love.keyboard.hasTextInput() then
-		love.keyboard.setTextInput(true)
-	end
-end
-
-function Options:focus(event)
-	if event[1] and self.state ~= "closed" then
-		love.keyboard.setTextInput(true)
 	end
 end
 
