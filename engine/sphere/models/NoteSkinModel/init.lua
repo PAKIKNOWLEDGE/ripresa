@@ -254,9 +254,12 @@ function NoteSkinModel:loadNoteSkin(inputMode)
 	if not skinInfo then
 		return BaseSkinInfo():loadSkin(inputMode)
 	end
-	-- In-game and editor loads build a fresh instance and never share the
-	-- Options preview cache; fall back to base if the chosen skin fails to load.
+	-- Gameplay/editor views read noteSkinModel.noteSkin directly; keep it in
+	-- sync with path+mode so the preview cache cannot mix key modes.
 	local noteSkin = skinInfo:loadSkin(inputMode) or BaseSkinInfo():loadSkin(inputMode)
+	self.noteSkin = noteSkin
+	self.noteSkin_path = noteSkin.path
+	self.noteSkin_mode = inputMode
 	return noteSkin
 end
 
